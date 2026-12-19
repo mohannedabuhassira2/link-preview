@@ -8,6 +8,15 @@ val metascraper = MetascraperLite(okHttpClient)
 val metadata = metascraper.scrape("https://www.theverge.com/tech")
 ```
 
+Some sites serve their preview images only to crawlers. To load `metadata.image` for them, add
+`MetascraperLiteImageInterceptor` to your image loader's `OkHttpClient`:
+
+```kotlin
+val imageClient = OkHttpClient.Builder()
+    .addInterceptor(MetascraperLiteImageInterceptor())
+    .build()
+```
+
 ## Publishing locally
 
 ```sh
