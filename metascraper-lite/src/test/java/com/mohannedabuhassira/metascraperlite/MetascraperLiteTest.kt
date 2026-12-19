@@ -32,6 +32,32 @@ class MetascraperLiteTest {
         return MetascraperLite(client)
     }
 
+    /** The User-Agent of each request [MetascraperLite.scrape] makes for [url]. */
+    private suspend fun userAgentsSentFor(url: String): List<String> {
+        val sent = mutableListOf<String>()
+        val client = OkHttpClient.Builder()
+            .addInterceptor(Interceptor { chain ->
+                sent += chain.request().header("User-Agent").orEmpty()
+                Response.Builder()
+                    .request(chain.request())
+                    .protocol(Protocol.HTTP_1_1)
+                    .code(200)
+                    .message("")
+                    .body(head("<title>Page</title>").toResponseBody("text/html".toMediaType()))
+                    .build()
+            })
+            .build()
+        MetascraperLite(client).scrape(url)
+        return sent
+    }
+
+    @Test
+    fun `meta's sites are fetched as facebook's crawler, other sites as link-preview bots`() = runTest {
+        assertEquals(listOf(UserAgents.FACEBOOK_CRAWLER), userAgentsSentFor("https://www.instagram.com/p/abc/"))
+        assertEquals(listOf(UserAgents.FACEBOOK_CRAWLER), userAgentsSentFor("https://www.threads.com/@user/post/1"))
+        assertEquals(UserAgents.WHATSAPP, userAgentsSentFor("https://www.reddit.com/r/android/").first())
+    }
+
     private fun head(content: String) = "<html><head>$content</head><body><h1>Body title</h1></body></html>"
 
     @Test
@@ -181,7 +207,7 @@ class MetascraperLiteTest {
                     """
                 )
             )
-        ).scrape(url, UserAgents.LINK_PREVIEW_BOTS)
+        ).scrape(url)
 
         assertEquals("Albina (@albiinabajraktari) • Instagram photo", metadata.title)
         assertEquals("Albina", metadata.author)

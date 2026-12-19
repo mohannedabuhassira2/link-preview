@@ -2,6 +2,7 @@ package com.mohannedabuhassira.metascraperlite
 
 import com.mohannedabuhassira.metascraperlite.fetch.HeadFetcher
 import com.mohannedabuhassira.metascraperlite.fetch.ReachableUrl
+import com.mohannedabuhassira.metascraperlite.fetch.UserAgentSelector
 import com.mohannedabuhassira.metascraperlite.generic.AuthorRules
 import com.mohannedabuhassira.metascraperlite.generic.DateRules
 import com.mohannedabuhassira.metascraperlite.generic.DescriptionRules
@@ -38,8 +39,9 @@ import org.jsoup.nodes.Document
  * @param httpClient used for every request; redirects are followed as it's configured to.
  */
 public class MetascraperLite(httpClient: OkHttpClient) {
-
     private val headFetcher = HeadFetcher(httpClient)
+
+    private val userAgentSelector = UserAgentSelector()
 
     private val textCleaner = TextCleaner(SmartQuotes())
 
@@ -65,13 +67,14 @@ public class MetascraperLite(httpClient: OkHttpClient) {
 
     /**
      * Fetches [url]'s `<head>` and reads it. [userAgents] are tried in order, each starting a
-     * second after the one before; the first page with a title or description wins. When no page
-     * can be fetched, only the rules that work from the URL alone give values. Never throws,
-     * except to cancel.
+     * second after the one before; the first page with a title or description wins. By default
+     * they're picked for the site: Facebook's crawler for Meta's sites, link-preview bots for the
+     * rest. When no page can be fetched, only the rules that work from the URL alone give values.
+     * Never throws, except to cancel.
      */
-    public suspend fun scrape(url: String, userAgents: List<String> = UserAgents.LINK_PREVIEW_BOTS): Metadata {
+    public suspend fun scrape(url: String, userAgents: List<String>? = null): Metadata {
         val head = try {
-            headFetcher.fetch(url, userAgents)
+            headFetcher.fetch(url, userAgents ?: userAgentSelector.userAgentsFor(url))
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
