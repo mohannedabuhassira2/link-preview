@@ -1,0 +1,103 @@
+package com.mohannedabuhassira.metascraperlite
+
+import com.mohannedabuhassira.metascraperlite.fetch.HeadFetcher
+import com.mohannedabuhassira.metascraperlite.fetch.ReachableUrl
+import com.mohannedabuhassira.metascraperlite.generic.AuthorRules
+import com.mohannedabuhassira.metascraperlite.generic.DateRules
+import com.mohannedabuhassira.metascraperlite.generic.DescriptionRules
+import com.mohannedabuhassira.metascraperlite.generic.ImageRules
+import com.mohannedabuhassira.metascraperlite.generic.LangRules
+import com.mohannedabuhassira.metascraperlite.generic.LogoRules
+import com.mohannedabuhassira.metascraperlite.generic.PublisherRules
+import com.mohannedabuhassira.metascraperlite.generic.TitleRules
+import com.mohannedabuhassira.metascraperlite.generic.UrlRules
+import com.mohannedabuhassira.metascraperlite.html.HtmlTags
+import com.mohannedabuhassira.metascraperlite.rules.Page
+import com.mohannedabuhassira.metascraperlite.rules.SiteRules
+import com.mohannedabuhassira.metascraperlite.sites.InstagramRules
+import com.mohannedabuhassira.metascraperlite.sites.RedditRules
+import com.mohannedabuhassira.metascraperlite.sites.TikTokRules
+import com.mohannedabuhassira.metascraperlite.sites.XRules
+import com.mohannedabuhassira.metascraperlite.sites.YouTubeRules
+import com.mohannedabuhassira.metascraperlite.text.DateCleaner
+import com.mohannedabuhassira.metascraperlite.text.SmartQuotes
+import com.mohannedabuhassira.metascraperlite.text.TextCleaner
+import com.mohannedabuhassira.metascraperlite.videoid.YouTubeVideoIdParser
+import kotlinx.coroutines.CancellationException
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import okhttp3.OkHttpClient
+import org.jsoup.nodes.Document
+
+/**
+ * A lightweight metascraper: its rules, limited to the steps that need only a page's URL and its
+ * `<head>`. Only the `<head>` is downloaded, so a page of hundreds of KB costs a few KB.
+ *
+ * For each field the matching site package's rule runs first, then metascraper's generic rules,
+ * as metascraper does.
+ *
+ * @param httpClient used for every request; redirects are followed as it's configured to.
+ */
+public class MetascraperLite(httpClient: OkHttpClient) {
+
+    private val headFetcher = HeadFetcher(httpClient)
+
+    private val textCleaner = TextCleaner(SmartQuotes())
+
+    private val dateCleaner = DateCleaner()
+
+    private val urlRules = UrlRules()
+    private val titleRules = TitleRules(textCleaner)
+    private val descriptionRules = DescriptionRules(textCleaner)
+    private val imageRules = ImageRules()
+    private val publisherRules = PublisherRules(textCleaner)
+    private val authorRules = AuthorRules(textCleaner, dateCleaner)
+    private val dateRules = DateRules(dateCleaner)
+    private val logoRules = LogoRules()
+    private val langRules = LangRules(textCleaner)
+
+    private val sites: List<SiteRules> = listOf(
+        XRules(textCleaner, dateCleaner),
+        RedditRules(textCleaner),
+        YouTubeRules(ReachableUrl(httpClient), YouTubeVideoIdParser(), textCleaner, dateCleaner),
+        InstagramRules(textCleaner),
+        TikTokRules(textCleaner),
+    )
+
+    /**
+     * Fetches [url]'s `<head>` and reads it. [userAgents] are tried in order, each starting a
+     * second after the one before; the first page with a title or description wins. When no page
+     * can be fetched, only the rules that work from the URL alone give values. Never throws,
+     * except to cancel.
+     */
+    public suspend fun scrape(url: String, userAgents: List<String> = UserAgents.LINK_PREVIEW_BOTS): Metadata {
+        val head = try {
+            headFetcher.fetch(url, userAgents)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
+        return extract(url, head)
+    }
+
+    /** Reads [head], the `<head>` of the page at [url], or only the URL when it's null. */
+    internal suspend fun extract(url: String, head: Document?): Metadata {
+        val requestedUrl = url.trim().toHttpUrlOrNull() ?: return Metadata(url = url)
+        val pageUrl = head?.baseUri()?.toHttpUrlOrNull() ?: requestedUrl
+        val document = head ?: Document.createShell(pageUrl.toString())
+        val page = Page(url = pageUrl, requestedUrl = requestedUrl, tags = HtmlTags.from(document, pageUrl))
+        val site = sites.firstOrNull { it.test(pageUrl) }
+
+        return Metadata(
+            url = site?.url(page) ?: urlRules.url(page),
+            title = site?.title(page) ?: titleRules.title(page),
+            description = site?.description(page) ?: descriptionRules.description(page),
+            image = site?.image(page) ?: imageRules.image(page),
+            publisher = site?.publisher(page) ?: publisherRules.publisher(page),
+            author = site?.author(page) ?: authorRules.author(page),
+            date = site?.date(page) ?: dateRules.date(page),
+            logo = site?.logo(page) ?: logoRules.logo(page),
+            lang = langRules.lang(page),
+        )
+    }
+}
