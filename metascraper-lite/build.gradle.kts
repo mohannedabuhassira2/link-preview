@@ -25,8 +25,16 @@ dependencies {
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.serialization.json)
 
-    testImplementation(libs.junit)
+    testImplementation(libs.kotlin.test.junit5)
+    testImplementation(libs.mockk)
     testImplementation(libs.kotlinx.coroutines.test)
+    testRuntimeOnly(libs.junit.platform.launcher)
+}
+
+tasks.test {
+    useJUnitPlatform()
+    // MockK attaches its agent at runtime, which the JDK otherwise warns about.
+    jvmArgs("-XX:+EnableDynamicAgentLoading")
 }
 
 publishing {

@@ -1,51 +1,64 @@
 package com.mohannedabuhassira.metascraperlite
 
+import io.mockk.MockKAnnotations
+import io.mockk.every
+import io.mockk.impl.annotations.RelaxedMockK
+import io.mockk.slot
+import io.mockk.verify
 import okhttp3.Interceptor
-import okhttp3.OkHttpClient
-import okhttp3.Protocol
 import okhttp3.Request
-import okhttp3.Response
-import okhttp3.ResponseBody.Companion.toResponseBody
-import org.junit.Assert.assertEquals
-import org.junit.Test
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import kotlin.test.assertEquals
 
 class MetascraperLiteImageInterceptorTest {
+    @RelaxedMockK
+    private lateinit var chain: Interceptor.Chain
 
-    /** The User-Agent the server sees for [url], given the app's own [userAgent]. */
-    private fun userAgentSentFor(url: String, userAgent: String): String? {
-        var sent: String? = null
-        val client = OkHttpClient.Builder()
-            .addInterceptor(MetascraperLiteImageInterceptor())
-            .addInterceptor(Interceptor { chain ->
-                sent = chain.request().header("User-Agent")
-                Response.Builder()
-                    .request(chain.request())
-                    .protocol(Protocol.HTTP_1_1)
-                    .code(200)
-                    .message("")
-                    .body(ByteArray(0).toResponseBody())
-                    .build()
-            })
-            .build()
-        val request = Request.Builder()
+    private lateinit var sut: MetascraperLiteImageInterceptor
+
+    @BeforeEach
+    fun setUp() {
+        MockKAnnotations.init(this)
+        sut = MetascraperLiteImageInterceptor()
+    }
+
+    /** Has [chain] start with a request for [url] from the app's own "Coil" user agent. */
+    private fun requestFromApp(url: String) {
+        every { chain.request() } returns Request.Builder()
             .url(url)
-            .header("User-Agent", userAgent)
+            .header("User-Agent", "Coil")
             .build()
-        client.newCall(request).execute().close()
-        return sent
+    }
+
+    /** The User-Agent of the request [sut] passed on. */
+    private fun userAgentSent(): String? {
+        val sent = slot<Request>()
+        verify { chain.proceed(capture(sent)) }
+        return sent.captured.header("User-Agent")
     }
 
     @Test
     fun `facebook's lookaside images are requested as facebook's crawler`() {
-        val userAgent = userAgentSentFor("https://lookaside.fbsbx.com/lookaside/crawler/media/?media_id=1", "Coil")
+        // given
+        requestFromApp("https://lookaside.fbsbx.com/lookaside/crawler/media/?media_id=1")
 
-        assertEquals(UserAgents.FACEBOOK_CRAWLER, userAgent)
+        // when
+        sut.intercept(chain)
+
+        // then
+        assertEquals(UserAgents.FACEBOOK_CRAWLER, userAgentSent())
     }
 
     @Test
     fun `other images are left untouched`() {
-        val userAgent = userAgentSentFor("https://i.ytimg.com/vi/abc/hqdefault.jpg", "Coil")
+        // given
+        requestFromApp("https://i.ytimg.com/vi/abc/hqdefault.jpg")
 
-        assertEquals("Coil", userAgent)
+        // when
+        sut.intercept(chain)
+
+        // then
+        assertEquals("Coil", userAgentSent())
     }
 }

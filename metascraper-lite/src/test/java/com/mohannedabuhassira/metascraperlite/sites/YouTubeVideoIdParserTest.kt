@@ -1,14 +1,20 @@
 package com.mohannedabuhassira.metascraperlite.sites
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Test
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import kotlin.test.assertEquals
 
 class YouTubeVideoIdParserTest {
-    private val parser = YouTubeVideoIdParser()
+    private lateinit var sut: YouTubeVideoIdParser
+
+    @BeforeEach
+    fun setUp() {
+        sut = YouTubeVideoIdParser()
+    }
 
     @Test
     fun `reads the id from every youtube url form`() {
+        // given
         val urls = listOf(
             "https://www.youtube.com/watch?v=ABCDEFGHIJK",
             "https://youtube.com/watch?v=ABCDEFGHIJK&feature=share",
@@ -31,15 +37,29 @@ class YouTubeVideoIdParserTest {
             "https://i.ytimg.com/an_webp/ABCDEFGHIJK/mqdefault_6s.webp",
             "https://www.google.com/url?q=x&url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DABCDEFGHIJK&sa=D",
         )
-        urls.forEach { assertEquals(it, "ABCDEFGHIJK", parser.parse(it)) }
+
+        // when
+        val ids = urls.associateWith(sut::parse)
+
+        // then
+        assertEquals(urls.associateWith { "ABCDEFGHIJK" }, ids)
     }
 
     @Test
     fun `no id for pages that are not videos`() {
-        assertNull(parser.parse("https://www.youtube.com/"))
-        assertNull(parser.parse("https://www.youtube.com/user/username"))
-        assertNull(parser.parse("https://www.youtube.com/@HALIDONMUSIC"))
-        assertNull(parser.parse("https://example.com/watch?v=ABCDEFGHIJK"))
-        assertNull(parser.parse("https://www.google.com/url?url=https%3A%2F%2Fyoutu.be%2F%ZZ&sa=D"))
+        // given
+        val urls = listOf(
+            "https://www.youtube.com/",
+            "https://www.youtube.com/user/username",
+            "https://www.youtube.com/@HALIDONMUSIC",
+            "https://example.com/watch?v=ABCDEFGHIJK",
+            "https://www.google.com/url?url=https%3A%2F%2Fyoutu.be%2F%ZZ&sa=D",
+        )
+
+        // when
+        val ids = urls.associateWith(sut::parse)
+
+        // then
+        assertEquals(urls.associateWith { null }, ids)
     }
 }
