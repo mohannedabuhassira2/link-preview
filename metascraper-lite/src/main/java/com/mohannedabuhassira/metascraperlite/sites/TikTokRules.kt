@@ -1,8 +1,8 @@
 package com.mohannedabuhassira.metascraperlite.sites
 
+import com.mohannedabuhassira.metascraperlite.clean.ImageUrlCleaner
 import com.mohannedabuhassira.metascraperlite.clean.TextCleaner
 import com.mohannedabuhassira.metascraperlite.clean.isoStringOf
-import com.mohannedabuhassira.metascraperlite.clean.toImageUrl
 import com.mohannedabuhassira.metascraperlite.page.MetaTags
 import com.mohannedabuhassira.metascraperlite.page.Page
 import kotlinx.serialization.json.Json
@@ -19,7 +19,8 @@ import java.math.BigInteger
  * so for link-preview bots they find nothing and the og:title and URL rules apply.
  */
 internal class TikTokRules(
-    private val textCleaner: TextCleaner
+    private val textCleaner: TextCleaner,
+    private val imageUrlCleaner: ImageUrlCleaner
 ) : SiteRules {
     override fun test(url: HttpUrl): Boolean = isUrlOnDomains(url, DOMAINS)
 
@@ -53,7 +54,7 @@ internal class TikTokRules(
             user(page)?.string("avatarLarger"),
         )
 
-        return candidates.firstNotNullOfOrNull(page.tags::toImageUrl)
+        return candidates.firstNotNullOfOrNull { imageUrlCleaner.clean(it, page.url) }
     }
 
     override fun publisher(page: Page): String = "TikTok"

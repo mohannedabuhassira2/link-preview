@@ -1,7 +1,7 @@
 package com.mohannedabuhassira.metascraperlite.sites
 
+import com.mohannedabuhassira.metascraperlite.clean.ImageUrlCleaner
 import com.mohannedabuhassira.metascraperlite.clean.TextCleaner
-import com.mohannedabuhassira.metascraperlite.clean.toImageUrl
 import com.mohannedabuhassira.metascraperlite.page.MetaTags
 import com.mohannedabuhassira.metascraperlite.page.Page
 import okhttp3.HttpUrl
@@ -15,7 +15,8 @@ import okhttp3.HttpUrl
  * images depend on that service.
  */
 internal class RedditRules(
-    private val textCleaner: TextCleaner
+    private val textCleaner: TextCleaner,
+    private val imageUrlCleaner: ImageUrlCleaner
 ) : SiteRules {
     override fun test(url: HttpUrl): Boolean = isUrlOnDomains(url, DOMAINS)
 
@@ -32,7 +33,7 @@ internal class RedditRules(
     override suspend fun image(page: Page): String? {
         val pageHtmlTags = page.tags
         val pageOgImage = pageHtmlTags.meta(MetaTags.OG_IMAGE)
-        return pageHtmlTags.toImageUrl(pageOgImage)
+        return imageUrlCleaner.clean(pageOgImage, page.url)
     }
 
     override fun publisher(page: Page): String = "Reddit"

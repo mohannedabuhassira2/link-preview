@@ -1,9 +1,9 @@
 package com.mohannedabuhassira.metascraperlite.sites
 
 import com.mohannedabuhassira.metascraperlite.clean.DateCleaner
+import com.mohannedabuhassira.metascraperlite.clean.ImageUrlCleaner
 import com.mohannedabuhassira.metascraperlite.clean.TextCleaner
-import com.mohannedabuhassira.metascraperlite.clean.toImageUrl
-import com.mohannedabuhassira.metascraperlite.clean.toUrl
+import com.mohannedabuhassira.metascraperlite.clean.UrlCleaner
 import com.mohannedabuhassira.metascraperlite.page.JsonLdPaths
 import com.mohannedabuhassira.metascraperlite.page.LinkRels
 import com.mohannedabuhassira.metascraperlite.page.MetaTags
@@ -18,12 +18,14 @@ import okhttp3.HttpUrl
  */
 internal class XRules(
     private val textCleaner: TextCleaner,
-    private val dateCleaner: DateCleaner
+    private val dateCleaner: DateCleaner,
+    private val urlCleaner: UrlCleaner,
+    private val imageUrlCleaner: ImageUrlCleaner
 ) : SiteRules {
     override fun test(url: HttpUrl): Boolean = isUrlOnDomains(url, DOMAINS)
 
     override fun url(page: Page): String? =
-        page.tags.toUrl(page.tags.link(LinkRels.CANONICAL))
+        urlCleaner.clean(page.tags.link(LinkRels.CANONICAL), page.url)
 
     override fun author(page: Page): String? =
         page.tags.meta(MetaTags.OG_TITLE)
@@ -57,7 +59,7 @@ internal class XRules(
             ?: tags.attr(POST_PHOTO, SRC)
             ?: tags.attr(LINK_CARD_IMAGE, SRC)
             ?: tags.meta(MetaTags.OG_IMAGE)
-        return tags.toImageUrl(image?.toLargeProfileImage())
+        return imageUrlCleaner.clean(image?.toLargeProfileImage(), page.url)
     }
 
     override fun date(page: Page): String? {

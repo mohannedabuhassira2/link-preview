@@ -1,12 +1,14 @@
 package com.mohannedabuhassira.metascraperlite.fields
 
-import com.mohannedabuhassira.metascraperlite.clean.toUrl
+import com.mohannedabuhassira.metascraperlite.clean.UrlCleaner
 import com.mohannedabuhassira.metascraperlite.page.LinkRels
 import com.mohannedabuhassira.metascraperlite.page.MetaTags
 import com.mohannedabuhassira.metascraperlite.page.Page
 
 /** metascraper-url (metascraper-url/src/index.js). */
-internal class UrlRules {
+internal class UrlRules(
+    private val urlCleaner: UrlCleaner
+) {
 
     fun url(page: Page): String {
         val tags = page.tags
@@ -15,7 +17,7 @@ internal class UrlRules {
             { tags.meta(MetaTags.TWITTER_URL) },
             { tags.link(LinkRels.CANONICAL) },
             { tags.attr(DEFAULT_ALTERNATE, HREF) },
-        ) { tags.toUrl(it) } ?: page.url.toString()
+        ) { urlCleaner.clean(it, page.url) } ?: page.url.toString()
     }
 
     private companion object {

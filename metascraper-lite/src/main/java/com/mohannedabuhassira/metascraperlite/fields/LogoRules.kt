@@ -1,6 +1,6 @@
 package com.mohannedabuhassira.metascraperlite.fields
 
-import com.mohannedabuhassira.metascraperlite.clean.toImageUrl
+import com.mohannedabuhassira.metascraperlite.clean.ImageUrlCleaner
 import com.mohannedabuhassira.metascraperlite.page.HtmlTags
 import com.mohannedabuhassira.metascraperlite.page.JsonLdPaths
 import com.mohannedabuhassira.metascraperlite.page.MetaTags
@@ -14,7 +14,9 @@ import kotlinx.serialization.json.doubleOrNull
  *
  * Not ported: the `filter` option.
  */
-internal class LogoRules {
+internal class LogoRules(
+    private val imageUrlCleaner: ImageUrlCleaner
+) {
 
     fun logo(page: Page): String? {
         val tags = page.tags
@@ -31,7 +33,7 @@ internal class LogoRules {
             { squareLogoUrl(tags, JsonLdPaths.PUBLISHER_LOGO) },
             { squareLogoUrl(tags, JsonLdPaths.LOGO_URL) },
             { squareLogoUrl(tags, JsonLdPaths.LOGO) },
-        ) { tags.toImageUrl(it) }
+        ) { imageUrlCleaner.clean(it, page.url) }
     }
 
     /** metascraper-logo `toLogoUrl`: the logo's url, when its width and height are set and equal. */

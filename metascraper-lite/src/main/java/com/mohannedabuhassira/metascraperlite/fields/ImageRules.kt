@@ -1,6 +1,6 @@
 package com.mohannedabuhassira.metascraperlite.fields
 
-import com.mohannedabuhassira.metascraperlite.clean.toDeclaredImageUrl
+import com.mohannedabuhassira.metascraperlite.clean.ImageUrlCleaner
 import com.mohannedabuhassira.metascraperlite.page.ItemProps
 import com.mohannedabuhassira.metascraperlite.page.JsonLdPaths
 import com.mohannedabuhassira.metascraperlite.page.MetaTags
@@ -13,7 +13,9 @@ import com.mohannedabuhassira.metascraperlite.page.Page
  * visible images), with their candidate budget, visibility and placeholder checks. A <head> has
  * no `<img>` for them to find.
  */
-internal class ImageRules {
+internal class ImageRules(
+    private val imageUrlCleaner: ImageUrlCleaner
+) {
 
     fun image(page: Page): String? {
         val tags = page.tags
@@ -27,6 +29,6 @@ internal class ImageRules {
             { tags.jsonLd(JsonLdPaths.FIRST_IMAGE_URL) },
             { tags.jsonLd(JsonLdPaths.IMAGE_URL) },
             { tags.jsonLd(JsonLdPaths.IMAGE) },
-        ) { tags.toDeclaredImageUrl(it) }
+        ) { imageUrlCleaner.clean(it, page.url) }
     }
 }

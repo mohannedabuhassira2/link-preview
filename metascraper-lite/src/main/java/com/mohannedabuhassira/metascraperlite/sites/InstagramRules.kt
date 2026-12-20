@@ -1,7 +1,7 @@
 package com.mohannedabuhassira.metascraperlite.sites
 
+import com.mohannedabuhassira.metascraperlite.clean.ImageUrlCleaner
 import com.mohannedabuhassira.metascraperlite.clean.TextCleaner
-import com.mohannedabuhassira.metascraperlite.clean.toImageUrl
 import com.mohannedabuhassira.metascraperlite.page.LinkRels
 import com.mohannedabuhassira.metascraperlite.page.MetaTags
 import com.mohannedabuhassira.metascraperlite.page.Page
@@ -19,7 +19,8 @@ import okhttp3.HttpUrl
  *   Instagram's `image_versions2` JSON sits in the body when it's there at all.
  */
 internal class InstagramRules(
-    private val textCleaner: TextCleaner
+    private val textCleaner: TextCleaner,
+    private val imageUrlCleaner: ImageUrlCleaner
 ) : SiteRules {
     override fun test(url: HttpUrl): Boolean = isUrlOnDomains(url, DOMAINS)
 
@@ -44,11 +45,11 @@ internal class InstagramRules(
             return null
         }
 
-        return page.tags.toImageUrl(firstImageVersion(page.tags.html))
+        return imageUrlCleaner.clean(firstImageVersion(page.tags.html), page.url)
     }
 
     override fun logo(page: Page): String? =
-        page.tags.toImageUrl(page.tags.link(LinkRels.APPLE_TOUCH_ICON, sizes = "180x180"))
+        imageUrlCleaner.clean(page.tags.link(LinkRels.APPLE_TOUCH_ICON, sizes = "180x180"), page.url)
 
     private fun firstImageVersion(html: String): String? {
         val raw = IMAGE_VERSION.find(html)?.groupValues?.get(1) ?: return null

@@ -1,8 +1,10 @@
 package com.mohannedabuhassira.metascraperlite
 
 import com.mohannedabuhassira.metascraperlite.clean.DateCleaner
+import com.mohannedabuhassira.metascraperlite.clean.ImageUrlCleaner
 import com.mohannedabuhassira.metascraperlite.clean.SmartQuotes
 import com.mohannedabuhassira.metascraperlite.clean.TextCleaner
+import com.mohannedabuhassira.metascraperlite.clean.UrlCleaner
 import com.mohannedabuhassira.metascraperlite.fetch.HeadFetcher
 import com.mohannedabuhassira.metascraperlite.fetch.ReachableUrl
 import com.mohannedabuhassira.metascraperlite.fetch.UserAgentSelector
@@ -47,22 +49,26 @@ public class MetascraperLite(httpClient: OkHttpClient) {
 
     private val dateCleaner = DateCleaner()
 
-    private val urlRules = UrlRules()
+    private val urlCleaner = UrlCleaner()
+
+    private val imageUrlCleaner = ImageUrlCleaner(urlCleaner)
+
+    private val urlRules = UrlRules(urlCleaner)
     private val titleRules = TitleRules(textCleaner)
     private val descriptionRules = DescriptionRules(textCleaner)
-    private val imageRules = ImageRules()
+    private val imageRules = ImageRules(imageUrlCleaner)
     private val publisherRules = PublisherRules(textCleaner)
     private val authorRules = AuthorRules(textCleaner, dateCleaner)
     private val dateRules = DateRules(dateCleaner)
-    private val logoRules = LogoRules()
+    private val logoRules = LogoRules(imageUrlCleaner)
     private val langRules = LangRules(textCleaner)
 
     private val sites: List<SiteRules> = listOf(
-        XRules(textCleaner, dateCleaner),
-        RedditRules(textCleaner),
+        XRules(textCleaner, dateCleaner, urlCleaner, imageUrlCleaner),
+        RedditRules(textCleaner, imageUrlCleaner),
         YouTubeRules(ReachableUrl(httpClient), YouTubeVideoIdParser(), textCleaner, dateCleaner),
-        InstagramRules(textCleaner),
-        TikTokRules(textCleaner),
+        InstagramRules(textCleaner, imageUrlCleaner),
+        TikTokRules(textCleaner, imageUrlCleaner),
     )
 
     /**
@@ -88,7 +94,7 @@ public class MetascraperLite(httpClient: OkHttpClient) {
         val requestedUrl = url.trim().toHttpUrlOrNull() ?: return Metadata(url = url)
         val pageUrl = head?.baseUri()?.toHttpUrlOrNull() ?: requestedUrl
         val document = head ?: Document.createShell(pageUrl.toString())
-        val page = Page(url = pageUrl, requestedUrl = requestedUrl, tags = HtmlTags.from(document, pageUrl))
+        val page = Page(url = pageUrl, requestedUrl = requestedUrl, tags = HtmlTags.from(document))
         val site = sites.firstOrNull { it.test(pageUrl) }
 
         return Metadata(

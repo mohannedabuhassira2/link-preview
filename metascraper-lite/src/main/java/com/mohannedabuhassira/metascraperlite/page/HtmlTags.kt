@@ -1,11 +1,7 @@
 package com.mohannedabuhassira.metascraperlite.page
 
 import com.mohannedabuhassira.metascraperlite.clean.condenseWhitespace
-import com.mohannedabuhassira.metascraperlite.clean.toDeclaredImageUrl
-import com.mohannedabuhassira.metascraperlite.clean.toImageUrl
-import com.mohannedabuhassira.metascraperlite.clean.toUrl
 import kotlinx.serialization.json.JsonObject
-import okhttp3.HttpUrl
 import org.jsoup.nodes.Document
 
 /**
@@ -14,7 +10,6 @@ import org.jsoup.nodes.Document
  */
 internal class HtmlTags private constructor(
     private val document: Document,
-    private val pageUrl: HttpUrl,
     /** Every `<meta>` with a name, property or itemprop, in page order. */
     private val metaElements: List<MetaElement>,
     /** The text of each `<script type="application/ld+json">`. */
@@ -99,15 +94,6 @@ internal class HtmlTags private constructor(
                 transform(condenseWhitespace(element.text()))?.ifEmpty { null }
             }
 
-    /** metascraper-helpers `url()`. */
-    fun toUrl(value: String?): String? = toUrl(value, pageUrl)
-
-    /** metascraper-helpers `image()`, for an image a site rule picks. */
-    fun toImageUrl(value: String?): String? = toImageUrl(value, pageUrl)
-
-    /** metascraper-image `isDeclaredImage`, for an image tag. */
-    fun toDeclaredImageUrl(value: String?): String? = toDeclaredImageUrl(value, pageUrl)
-
     private class MetaElement(
         val name: String,
         val property: String,
@@ -116,8 +102,7 @@ internal class HtmlTags private constructor(
     )
 
     companion object {
-        /** Reads [document] as the page at [pageUrl], which relative URLs resolve against. */
-        fun from(document: Document, pageUrl: HttpUrl): HtmlTags {
+        fun from(document: Document): HtmlTags {
             val metaElements = document.select("meta")
                 .map { element ->
                     MetaElement(
@@ -132,7 +117,7 @@ internal class HtmlTags private constructor(
                 .firstNotNullOfOrNull { it.text().ifBlank { null } }
             val jsonLdScripts = document.select("script[type=application/ld+json]").map { it.data() }
 
-            return HtmlTags(document, pageUrl, metaElements, jsonLdScripts, documentTitle)
+            return HtmlTags(document, metaElements, jsonLdScripts, documentTitle)
         }
     }
 }
