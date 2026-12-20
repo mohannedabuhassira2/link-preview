@@ -1,11 +1,12 @@
 # metascraper-lite
 
-A lightweight Kotlin port of [metascraper](https://github.com/microlinkhq/metascraper): its rules,
-run on just a page's `<head>`, which it downloads and nothing more.
+A lightweight Kotlin library that reads a link's metadata (title, description, image, author,
+publisher, date, logo and language) from the page's `<head>`, which it downloads and nothing more.
+Sites like X, YouTube, Reddit, Instagram and TikTok get rules of their own.
 
 ```kotlin
-val metascraper = MetascraperLite(okHttpClient)
-val metadata = metascraper.scrape("https://www.theverge.com/tech")
+val scraper = MetascraperLite(okHttpClient)
+val metadata = scraper.scrape("https://www.theverge.com/tech")
 ```
 
 Some sites serve their preview images only to crawlers. To load `metadata.image` for them, add

@@ -36,7 +36,7 @@ publishing {
             artifactId = "metascraper-lite"
             pom {
                 name.set("metascraper-lite")
-                description.set("A lightweight, head-only Kotlin port of metascraper's rules.")
+                description.set("Reads a link's metadata from the page's <head> alone.")
             }
         }
     }
