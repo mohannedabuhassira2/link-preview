@@ -2,7 +2,6 @@ package com.mohannedabuhassira.metascraperlite
 
 import com.mohannedabuhassira.metascraperlite.clean.DateCleaner
 import com.mohannedabuhassira.metascraperlite.clean.ImageUrlCleaner
-import com.mohannedabuhassira.metascraperlite.clean.SmartQuotes
 import com.mohannedabuhassira.metascraperlite.clean.TextCleaner
 import com.mohannedabuhassira.metascraperlite.clean.UrlCleaner
 import com.mohannedabuhassira.metascraperlite.fetch.HeadFetcher
@@ -45,7 +44,7 @@ public class MetascraperLite(httpClient: OkHttpClient) {
 
     private val userAgentSelector = UserAgentSelector()
 
-    private val textCleaner = TextCleaner(SmartQuotes())
+    private val textCleaner = TextCleaner()
 
     private val dateCleaner = DateCleaner()
 

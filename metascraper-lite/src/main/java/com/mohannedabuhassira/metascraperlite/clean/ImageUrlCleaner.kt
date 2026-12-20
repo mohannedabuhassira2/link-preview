@@ -38,7 +38,7 @@ internal class ImageUrlCleaner(
             "mp3", "m4a", "aac", "wav", "flac", "ogg", "oga", "opus",
         )
 
-        /** The tracking pixels metascraper-image skips: Amazon, X, Facebook, Bing and `/sbbi/`. */
+        /** Tracking pixels from Amazon, X, Facebook, Bing and `/sbbi/` ad servers. */
         val TRACKING_PIXELS = listOf(
             Regex("^https?://fls-[a-z]+\\.amazon\\.[a-z.]+/1/batch/"),
             Regex("^https?://t\\.co/1/i/adsct"),

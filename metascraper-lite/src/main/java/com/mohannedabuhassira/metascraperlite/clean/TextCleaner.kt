@@ -7,13 +7,13 @@ import java.util.Locale
  * goes through, as metascraper's `toRule` does. Each returns null where metascraper's returns
  * nothing or an empty string, so the next rule is tried.
  */
-internal class TextCleaner(private val smartQuotes: SmartQuotes) {
+internal class TextCleaner {
     fun title(value: String): String? =
-        titleize(value)
+        condenseWhitespace(value)
             .ifEmpty { null }
 
     fun description(value: String): String? =
-        titleize(value.replaceFirst(LOCATION_PREFIX, ""))
+        condenseWhitespace(value.replaceFirst(LOCATION_PREFIX, ""))
             .replace(TRAILING_DOTS, ELLIPSIS)
             .ifEmpty { null }
 
@@ -30,8 +30,9 @@ internal class TextCleaner(private val smartQuotes: SmartQuotes) {
             return null
         }
 
-        return condenseWhitespace(titleize(value)
-            .replaceFirst(BY_PREFIX, ""))
+        return condenseWhitespace(value)
+            .replaceFirst(BY_PREFIX, "")
+            .let(::condenseWhitespace)
             .ifEmpty { null }
     }
 
@@ -48,9 +49,6 @@ internal class TextCleaner(private val smartQuotes: SmartQuotes) {
         return key.take(2)
             .takeIf { it in LANGUAGES }
     }
-
-    private fun titleize(value: String): String =
-        smartQuotes.apply(condenseWhitespace(value))
 
     private companion object {
         const val WS = Whitespace.CLASS_BODY
