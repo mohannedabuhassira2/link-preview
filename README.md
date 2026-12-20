@@ -2,7 +2,7 @@
 
 A lightweight Kotlin library that reads a link's metadata (title, description, image, author,
 publisher, date, logo and language) from the page's `<head>`, which it downloads and nothing more.
-Sites like X, YouTube, Reddit, Instagram, TikTok and Facebook get rules of their own.
+Sites like X, YouTube, Reddit, Instagram, TikTok, Facebook, Bluesky, Spotify and Pinterest get rules of their own.
 
 ```kotlin
 val linkPreview = LinkPreview(okHttpClient)

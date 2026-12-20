@@ -169,6 +169,7 @@ internal object JsonLdPaths {
     const val IMAGE_URL = "image.url"
     const val IMAGE = "image"
     const val PUBLISHER_NAME = "publisher.name"
+    const val PUBLISHER = "publisher"
     const val AUTHOR_NAME = "author.name"
     const val BRAND_NAME = "brand.name"
     const val DATE_MODIFIED = "dateModified"
@@ -184,4 +185,8 @@ internal object JsonLdPaths {
     const val LOGO = "logo"
     const val MAIN_ENTITY_DESCRIPTION = "mainEntity.description"
     const val MAIN_ENTITY_IMAGE = "mainEntity.image.contentUrl"
+    const val MAIN_ENTITY = "mainEntity"
+    const val MAIN_ENTITY_NAME = "mainEntity.name"
+    const val NAME = "name"
+    const val TYPE = "@type"
 }

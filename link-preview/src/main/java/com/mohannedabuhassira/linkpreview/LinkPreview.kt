@@ -18,10 +18,13 @@ import com.mohannedabuhassira.linkpreview.fields.TitleRules
 import com.mohannedabuhassira.linkpreview.fields.UrlRules
 import com.mohannedabuhassira.linkpreview.page.HtmlTags
 import com.mohannedabuhassira.linkpreview.page.Page
+import com.mohannedabuhassira.linkpreview.sites.BlueskyRules
 import com.mohannedabuhassira.linkpreview.sites.FacebookRules
 import com.mohannedabuhassira.linkpreview.sites.InstagramRules
+import com.mohannedabuhassira.linkpreview.sites.PinterestRules
 import com.mohannedabuhassira.linkpreview.sites.RedditRules
 import com.mohannedabuhassira.linkpreview.sites.SiteRules
+import com.mohannedabuhassira.linkpreview.sites.SpotifyRules
 import com.mohannedabuhassira.linkpreview.sites.TikTokRules
 import com.mohannedabuhassira.linkpreview.sites.XRules
 import com.mohannedabuhassira.linkpreview.sites.YouTubeRules
@@ -69,6 +72,9 @@ public class LinkPreview(httpClient: OkHttpClient) {
         InstagramRules(textCleaner, imageUrlCleaner),
         TikTokRules(textCleaner, imageUrlCleaner),
         FacebookRules(textCleaner),
+        BlueskyRules(textCleaner, dateCleaner, imageUrlCleaner),
+        SpotifyRules(textCleaner),
+        PinterestRules(imageUrlCleaner),
     )
 
     /**
