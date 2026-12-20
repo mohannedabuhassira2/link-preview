@@ -12,4 +12,4 @@ internal fun condenseWhitespace(value: String): String =
         .replace(RUN, " ")
 
 private val TRIM = Regex("^[${Whitespace.CLASS_BODY}]+|[${Whitespace.CLASS_BODY}]+\\z")
-private val RUN = Regex("[${Whitespace.CLASS_BODY}]{2,}")
+private val RUN = Regex("[${Whitespace.CLASS_BODY}]+")
