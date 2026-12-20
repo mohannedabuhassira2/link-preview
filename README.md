@@ -1,22 +1,58 @@
-# metascraper-lite
+# link-preview
 
 A lightweight Kotlin library that reads a link's metadata (title, description, image, author,
 publisher, date, logo and language) from the page's `<head>`, which it downloads and nothing more.
 Sites like X, YouTube, Reddit, Instagram and TikTok get rules of their own.
 
 ```kotlin
-val scraper = MetascraperLite(okHttpClient)
-val metadata = scraper.scrape("https://www.theverge.com/tech")
+val linkPreview = LinkPreview(okHttpClient)
+val metadata = linkPreview.scrape("https://www.theverge.com/tech")
 ```
 
 Some sites serve their preview images only to crawlers. To load `metadata.image` for them, add
-`MetascraperLiteImageInterceptor` to your image loader's `OkHttpClient`:
+`LinkPreviewImageInterceptor` to your image loader's `OkHttpClient`:
 
 ```kotlin
 val imageClient = OkHttpClient.Builder()
-    .addInterceptor(MetascraperLiteImageInterceptor())
+    .addInterceptor(LinkPreviewImageInterceptor())
     .build()
 ```
+
+## How it got here
+
+link-preview started inside BookmarkMe, an Android bookmarking app, as the part that turns a shared
+link into a card. The first version fetched pages with
+[unfurl](https://github.com/saket/unfurl) and added a hand-written extractor for each site it
+supported: YouTube, Facebook, Instagram, Reddit, Threads, X and TikTok. As those extractors grew,
+they were reworked to follow [metascraper](https://github.com/microlinkhq/metascraper)'s rules, run
+as a step after unfurl. Once those rules did most of the work, unfurl was replaced by a small Kotlin
+take on metascraper's `<head>`-only rules, called metascraper-lite, which then moved out of the app
+into its own repository. From there it grew into a library of its own: it kept the ideas, rewrote
+the rest in plain Kotlin, and was renamed link-preview.
+
+## Inspiration
+
+### unfurl
+
+[unfurl](https://github.com/saket/unfurl) by [Saket Narayan](https://github.com/saket) was the first
+engine behind BookmarkMe's link cards, and its approach to fetching lives on here: download a page
+only up to the end of its `<head>`, so a page of hundreds of KB costs a few KB, and read the
+preview from the tags found there.
+
+### metascraper
+
+[metascraper](https://github.com/microlinkhq/metascraper) by [Microlink](https://microlink.io), a
+Node.js library that gets metadata out of any web page, shapes how this library picks each value:
+
+- Every field has an ordered list of places to look (Open Graph, Twitter cards, JSON-LD, plain meta
+  tags and so on), and the first value that passes cleaning wins. Those orders and many of the
+  selectors follow metascraper's rules.
+- Sites that need special handling get their own rules, which run before the generic ones.
+- Junk is turned away early: tracking pixels, videos posing as images, blank or placeholder text.
+
+It isn't a port of either. metascraper works on a whole page that's handed to it; link-preview
+fetches the page itself, reads only its `<head>`, and is written for Kotlin and OkHttp from the
+start, so its cleaning and URL handling are its own.
 
 ## Publishing locally
 
@@ -24,6 +60,6 @@ val imageClient = OkHttpClient.Builder()
 ./scripts/publish-local.sh
 ```
 
-This runs the tests and publishes `com.mohannedabuhassira:metascraper-lite:<VERSION_NAME>` (see
+This runs the tests and publishes `com.mohannedabuhassira:link-preview:<VERSION_NAME>` (see
 `gradle.properties`) to `~/.m2`. An app uses it by adding `mavenLocal()` to its repositories and
 depending on that coordinate.
