@@ -18,6 +18,7 @@ import com.mohannedabuhassira.linkpreview.fields.TitleRules
 import com.mohannedabuhassira.linkpreview.fields.UrlRules
 import com.mohannedabuhassira.linkpreview.page.HtmlTags
 import com.mohannedabuhassira.linkpreview.page.Page
+import com.mohannedabuhassira.linkpreview.sites.FacebookRules
 import com.mohannedabuhassira.linkpreview.sites.InstagramRules
 import com.mohannedabuhassira.linkpreview.sites.RedditRules
 import com.mohannedabuhassira.linkpreview.sites.SiteRules
@@ -67,6 +68,7 @@ public class LinkPreview(httpClient: OkHttpClient) {
         YouTubeRules(ReachableUrl(httpClient), YouTubeVideoIdParser(), textCleaner, dateCleaner),
         InstagramRules(textCleaner, imageUrlCleaner),
         TikTokRules(textCleaner, imageUrlCleaner),
+        FacebookRules(textCleaner),
     )
 
     /**
@@ -104,7 +106,7 @@ public class LinkPreview(httpClient: OkHttpClient) {
             author = site?.author(page) ?: authorRules.author(page),
             date = site?.date(page) ?: dateRules.date(page),
             logo = site?.logo(page) ?: logoRules.logo(page),
-            lang = langRules.lang(page),
+            lang = if (site?.readsLang == false) null else langRules.lang(page),
         )
     }
 }

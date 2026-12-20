@@ -19,6 +19,9 @@ internal interface SiteRules {
     fun publisher(page: Page): String? = null
     fun date(page: Page): String? = null
     fun logo(page: Page): String? = null
+
+    /** Whether the page's language tags describe its content. When not, the page gets no language. */
+    val readsLang: Boolean get() = true
 }
 
 /** Whether [url]'s host is one of [domains] or a subdomain of one. */

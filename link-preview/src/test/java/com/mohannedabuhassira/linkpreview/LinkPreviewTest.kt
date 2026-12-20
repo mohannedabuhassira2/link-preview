@@ -5,6 +5,7 @@ import com.mohannedabuhassira.linkpreview.testing.htmlPage
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 class LinkPreviewTest {
 
@@ -70,6 +71,28 @@ class LinkPreviewTest {
             ),
             metadata
         )
+    }
+
+    @Test
+    fun `facebook pages get no language, as their locale is the viewer's`() = runTest {
+        // given
+        val url = "https://www.facebook.com/jane.doe/posts/123/"
+        val page = htmlPage(
+            """
+            <meta property="og:title" content="Jane Doe">
+            <meta property="og:description" content="هذا منشور">
+            <meta property="og:locale" content="en_US">
+            """
+        )
+        val sut = LinkPreview(fakeWeb(pages = mapOf(url to page)))
+
+        // when
+        val metadata = sut.scrape(url)
+
+        // then
+        assertEquals("Jane Doe on Facebook", metadata.title)
+        assertEquals("Facebook", metadata.publisher)
+        assertNull(metadata.lang)
     }
 
     @Test
