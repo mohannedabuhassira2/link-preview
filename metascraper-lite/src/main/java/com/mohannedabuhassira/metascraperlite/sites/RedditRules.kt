@@ -6,14 +6,7 @@ import com.mohannedabuhassira.metascraperlite.page.MetaTags
 import com.mohannedabuhassira.metascraperlite.page.Page
 import okhttp3.HttpUrl
 
-/**
- * metascraper-reddit (metascraper-reddit/src/index.js).
- *
- * Differs: `image` is og:image itself; metascraper routes it through Microlink's image proxy
- * (s.microlink.io).
- * Left out on purpose: it would send every image URL to a third party and make
- * images depend on that service.
- */
+/** Rules for Reddit links. */
 internal class RedditRules(
     private val textCleaner: TextCleaner,
     private val imageUrlCleaner: ImageUrlCleaner

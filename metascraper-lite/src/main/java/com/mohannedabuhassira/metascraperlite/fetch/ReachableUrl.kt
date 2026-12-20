@@ -9,12 +9,8 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * The reachable-url package, which metascraper-youtube uses: a GET for the first byte only, with
- * redirects followed, reachable when the final status is 2xx.
- *
- * Differs:
- * - No retry; reachable-url retries once without the `Range` header.
- * - Each check times out after [timeout]; reachable-url has no timeout unless given one.
+ * Whether a URL loads: a GET for the first byte only, with redirects followed, reachable when the
+ * final status is 2xx. Each check times out after [timeout].
  */
 internal class ReachableUrl(
     httpClient: OkHttpClient,

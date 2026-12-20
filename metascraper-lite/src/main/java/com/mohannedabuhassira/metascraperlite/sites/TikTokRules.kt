@@ -12,11 +12,11 @@ import okhttp3.HttpUrl
 import java.math.BigInteger
 
 /**
- * metascraper-tiktok (metascraper-tiktok/src/index.js).
+ * Rules for TikTok links.
  *
- * Differs: the rules that read the `__UNIVERSAL_DATA_FOR_REHYDRATION__` script search the HTML
- * this has, which ends with the <head>. TikTok serves that script only to browsers, in the body,
- * so for link-preview bots they find nothing and the og:title and URL rules apply.
+ * The rules that read the `__UNIVERSAL_DATA_FOR_REHYDRATION__` script search the HTML this has,
+ * which ends with the <head>. TikTok serves that script only to browsers, in the body, so for
+ * link-preview bots they find nothing and the og:title and URL rules apply.
  */
 internal class TikTokRules(
     private val textCleaner: TextCleaner,
@@ -85,7 +85,7 @@ internal class TikTokRules(
             ?.trim()
             ?.ifEmpty { null }
 
-    /** metascraper-tiktok `getTimestampFromId`: the video ID's top 32 bits are Unix seconds. */
+    /** The video ID's top 32 bits are its upload time, in Unix seconds. */
     private fun dateFromVideoId(url: String): String? {
         val id = url.split("/video/")
             .getOrNull(1)

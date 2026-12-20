@@ -5,8 +5,8 @@ import kotlinx.serialization.json.JsonObject
 import org.jsoup.nodes.Document
 
 /**
- * A page's <head>, read the way metascraper's helpers read the DOM. Tags are looked up with the
- * names in [MetaTags], [ItemProps] and [JsonLdPaths], so rules never spell a tag out themselves.
+ * A page's <head>, with lookups for the tags rules read. Tags are named in [MetaTags], [ItemProps]
+ * and [JsonLdPaths], so rules never spell a tag out themselves.
  */
 internal class HtmlTags private constructor(
     private val document: Document,
@@ -14,36 +14,33 @@ internal class HtmlTags private constructor(
     private val metaElements: List<MetaElement>,
     /** The text of each `<script type="application/ld+json">`. */
     private val jsonLdScripts: List<String>,
-    /** metascraper `$filter($, $('title'))`: the first <title> with text. */
+    /** The first <title> with text. */
     val documentTitle: String?
 ) {
     private val jsonLd: JsonLd by lazy { JsonLd.parse(jsonLdScripts) }
 
     /**
-     * metascraper `$meta`: content of the first `<meta>` whose name or property is [tag] (one of
-     * [MetaTags]), ignoring case. Null when that tag's content is blank.
+     * Content of the first `<meta>` whose name or property is [tag] (one of [MetaTags]), ignoring
+     * case. Null when that tag's content is blank.
      */
     fun meta(tag: String): String? {
         val key = tag.lowercase()
         return metaElements.firstOrNull { it.name == key || it.property == key }?.content
     }
 
-    /** metascraper `$('meta[itemprop="…"]').attr('content')`, for one of [ItemProps]. */
+    /** Content of the first `<meta>` with this itemprop, one of [ItemProps]. */
     fun itemProp(name: String): String? = metaElements.firstOrNull { it.itemProp == name }?.content
 
     /**
-     * metascraper `$('meta[name*="…" i]').attr('content')`: content of the first `<meta>` whose
-     * name (or property) contains the given text, ignoring case.
+     * Content of the first `<meta>` whose name (or property) contains the given text, ignoring
+     * case.
      */
     fun metaContaining(name: String? = null, property: String? = null): String? =
         metaElements.firstOrNull { element ->
             name != null && name in element.name || property != null && property in element.property
         }?.content
 
-    /**
-     * metascraper `$('link[rel="…"][sizes="…"]').attr('href')`: href of the first `<link>` with
-     * that rel (one of [LinkRels]) and, when given, sizes.
-     */
+    /** Href of the first `<link>` with that rel (one of [LinkRels]) and, when given, sizes. */
     fun link(rel: String, sizes: String? = null): String? {
         val sizesSelector = sizes?.let { "[sizes=\"$it\"]" }.orEmpty()
         return document.selectFirst("link[rel=\"$rel\"]$sizesSelector")
@@ -51,42 +48,39 @@ internal class HtmlTags private constructor(
             ?.ifBlank { null }
     }
 
-    /** metascraper `$('script[id="…"]').text()`: the text of the `<script>` with that id. */
+    /** The text of the `<script>` with that id. */
     fun script(id: String): String? =
         document.selectFirst("script[id=\"$id\"]")
             ?.data()
             ?.ifEmpty { null }
 
-    /** metascraper-helpers `getHtml($)`: the markup of the page, which here ends with its <head>. */
+    /** The page's markup, which ends with its <head>. */
     val html: String by lazy { document.outerHtml() }
 
-    /** metascraper `$jsonld(path)`, for one of [JsonLdPaths]. */
+    /** The JSON-LD text at [path], one of [JsonLdPaths]. */
     fun jsonLd(path: String): String? = jsonLd.value(path)
 
-    /** metascraper `$jsonld(path)` when its value is an object. */
+    /** The JSON-LD value at [path] when it's an object. */
     fun jsonLdObject(path: String): JsonObject? = jsonLd.objectAt(path)
 
     /**
-     * metascraper `$(selector).attr(attribute)`: the attribute of the first element [selector]
-     * matches.
-     *
-     * Differs: jsoup matches attribute values ignoring case, as metascraper's selectors do only
-     * where they end in " i".
+     * The attribute of the first element [selector] matches. jsoup matches attribute values
+     * ignoring case.
      */
     fun attr(selector: String, attribute: String): String? =
         document.selectFirst(selector)
             ?.attr(attribute)
             ?.ifEmpty { null }
 
-    /** metascraper `$(selector).get().map(el => $(el).attr(attribute))`, skipping empty ones. */
+    /** The attribute of each element [selector] matches, skipping empty ones. */
     fun attrs(selector: String, attribute: String): List<String> =
         document.select(selector)
             .map { it.attr(attribute) }
             .filter(String::isNotEmpty)
 
     /**
-     * metascraper `$filter($, $(selector), fn)`: the first value [transform] gives for the
-     * condensed text of the elements [selector] matches, skipping empty ones.
+     * The first value [transform] gives for the condensed text of the elements [selector] matches,
+     * skipping empty ones.
      */
     fun firstText(selector: String, transform: (String) -> String? = { it }): String? =
         document.select(selector)
@@ -164,7 +158,9 @@ internal object ItemProps {
     const val IMAGE = "image"
 }
 
-/** JSON-LD paths the rules read, in metascraper's `$jsonld` notation. */
+/**
+ * JSON-LD paths the rules read: keys joined by dots, with array indexes as numbers ("image.0.url").
+ */
 internal object JsonLdPaths {
     const val HEADLINE = "headline"
     const val ARTICLE_BODY = "articleBody"

@@ -17,7 +17,7 @@ import kotlin.time.Duration.Companion.seconds
 
 /**
  * Downloads a page up to the end of its `<head>` and stops, so a page of hundreds of KB costs a
- * few KB. Not part of metascraper, which is given the HTML; this follows saket/unfurl.
+ * few KB.
  */
 internal class HeadFetcher(private val httpClient: OkHttpClient) {
     /**

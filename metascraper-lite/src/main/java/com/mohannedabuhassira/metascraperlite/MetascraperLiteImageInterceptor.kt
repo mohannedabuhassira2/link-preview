@@ -5,7 +5,7 @@ import okhttp3.Response
 
 /**
  * Lets an image loader load the [Metadata.image] URLs that only answer crawlers: add it to the
- * loader's [okhttp3.OkHttpClient]. Not part of metascraper.
+ * loader's [okhttp3.OkHttpClient].
  *
  * Facebook's post and page preview images live on lookaside.fbsbx.com/lookaside/crawler/…, which
  * returns an HTML page instead of the image unless the request comes from Facebook's crawler.

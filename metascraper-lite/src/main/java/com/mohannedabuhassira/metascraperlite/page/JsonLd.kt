@@ -10,14 +10,11 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.doubleOrNull
 import org.jsoup.parser.Parser
 
-/**
- * The page's `<script type="application/ld+json">` blocks, read the way metascraper-helpers'
- * jsonld.js reads them. Only what's in the <head> is here.
- */
+/** The page's `<script type="application/ld+json">` blocks. */
 internal class JsonLd private constructor(private val items: List<JsonElement>) {
 
     /**
-     * metascraper `$jsonld(path)`, e.g. "publisher.name": the first item with a value at [path].
+     * The text at [path], e.g. "publisher.name", from the first item with a value there.
      * Failing that, a search of the first item that has [path] somewhere, matching its exact
      * nesting first ("a and b" for several), then at any depth. HTML entities are decoded.
      */
@@ -30,7 +27,7 @@ internal class JsonLd private constructor(private val items: List<JsonElement>) 
         return text?.let { Parser.unescapeEntities(it, false) }
     }
 
-    /** `$jsonld(path)` when its value is an object, e.g. a `{ url, width, height }` logo. */
+    /** The value at [path] when it's an object, e.g. a `{ url, width, height }` logo. */
     fun objectAt(path: String): JsonObject? = find(path) as? JsonObject
 
     /** The value at [path] (a [JsonElement]), or a [String] the search found, or null. */
@@ -54,7 +51,7 @@ internal class JsonLd private constructor(private val items: List<JsonElement>) 
         return value ?: fallback
     }
 
-    /** lodash `get`. JSON null counts as missing. */
+    /** The value at [props]. JSON null counts as missing. */
     private fun get(root: JsonElement, props: List<String>): JsonElement? =
         props.fold(root as JsonElement?) { node, prop ->
             when (node) {
@@ -64,7 +61,10 @@ internal class JsonLd private constructor(private val items: List<JsonElement>) 
             }
         }.takeUnless { it is JsonNull }
 
-    /** jsonld.js `searchSchemaResults`, returning strings (and numbers and booleans as text). */
+    /**
+     * The values under [props] in [data], as text. With [isExact], [props] must match from where it
+     * starts; otherwise they're also looked for at any depth.
+     */
     private fun search(data: JsonElement?, props: List<String>, isExact: Boolean): List<String> =
         when (data) {
             null, JsonNull -> emptyList()
@@ -96,7 +96,7 @@ internal class JsonLd private constructor(private val items: List<JsonElement>) 
             }
         }
 
-    /** lodash: `!isEmpty(value) || isNumber(value) || isBoolean(value)`. */
+    /** Whether a value counts as found: not empty, or a number or boolean. */
     private fun JsonElement?.isPresent(): Boolean = when (this) {
         null, JsonNull -> false
         is JsonPrimitive -> if (isString) content.isNotEmpty() else doubleOrNull != null || booleanOrNull != null
@@ -112,8 +112,8 @@ internal class JsonLd private constructor(private val items: List<JsonElement>) 
         private val json = Json { isLenient = true }
 
         /**
-         * jsonld.js `jsonld`: each block that parses, with an `@graph` block's items each merged
-         * over its other properties. metascraper also repairs broken JSON; such blocks are skipped.
+         * Each block that parses, with an `@graph` block's items each merged over its other
+         * properties. Blocks that aren't valid JSON are skipped.
          */
         fun parse(scripts: List<String>): JsonLd = JsonLd(scripts.flatMap(::items))
 

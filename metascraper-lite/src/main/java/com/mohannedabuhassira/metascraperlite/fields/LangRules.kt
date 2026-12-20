@@ -4,7 +4,7 @@ import com.mohannedabuhassira.metascraperlite.clean.TextCleaner
 import com.mohannedabuhassira.metascraperlite.page.MetaTags
 import com.mohannedabuhassira.metascraperlite.page.Page
 
-/** metascraper-lang (metascraper-lang/src/index.js). */
+/** The page's language, from the first place that has one. */
 internal class LangRules(
     private val textCleaner: TextCleaner,
 ) {

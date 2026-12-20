@@ -10,12 +10,7 @@ import com.mohannedabuhassira.metascraperlite.page.MetaTags
 import com.mohannedabuhassira.metascraperlite.page.Page
 import okhttp3.HttpUrl
 
-/**
- * metascraper-x (metascraper-x/src/index.js).
- *
- * Not ported: the `resolveUrl` option for links in the description. Its default leaves them as they are,
- *   which is what this does.
- */
+/** Rules for X links. Links in a post's text are kept as written. */
 internal class XRules(
     private val textCleaner: TextCleaner,
     private val dateCleaner: DateCleaner,
@@ -145,11 +140,7 @@ internal class XRules(
         const val POST_TEXT_START = " on X: \""
         const val POST_TEXT_END = "\" / X"
 
-        /**
-         * Differs from metascraper's `getUrls`, which also finds bare domains like "nasa.gov/live"
-         * (checked against the list of known TLDs) and leaves trailing ".", "?", "!", ")" and quotes
-         * out of a URL. This finds only "http(s)://…" and "www.…" up to the next space.
-         */
+        /** Links in a post's text: "http(s)://…" and "www.…" up to the next space. */
         val URL_REGEX = Regex("""(?:https?://|www\.)\S+""", RegexOption.IGNORE_CASE)
 
         const val VIDEO = "video"

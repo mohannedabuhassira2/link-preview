@@ -1,6 +1,9 @@
 package com.mohannedabuhassira.metascraperlite
 
-/** What metascraper-lite reads from a page. Every value is cleaned, or null when the page has none. */
+/**
+ * What [MetascraperLite] reads from a page. Every value is cleaned, or null when the page has
+ * none.
+ */
 public data class Metadata(
     /**
      * The page's own URL (og:url, canonical link and so on), else the URL after redirects, or

@@ -6,13 +6,10 @@ import java.util.Locale
 import java.util.TimeZone
 
 /**
- * metascraper-helpers `date()` (metascraper-helpers/src/date.js), for text values: an ISO 8601
- * string like "2026-12-08T00:00:00.000Z", or null.
+ * Turns a date found on a page into an ISO 8601 string like "2026-12-08T00:00:00.000Z", or null.
  *
- * Differs:
- * - Text that isn't an ISO date or a four-digit year gives null; metascraper reads it with
- *   chrono-node's natural-language parser ("3 hours ago", "Dec 8 2026").
- * - An ISO date and time without an offset is read as UTC; JavaScript reads it as local time.
+ * Reads ISO 8601 dates and four-digit years; relative and written-out dates ("3 hours ago",
+ * "Dec 8 2026") give null. A date and time without an offset is read as UTC.
  */
 internal class DateCleaner {
     fun date(value: String): String? {
@@ -25,7 +22,7 @@ internal class DateCleaner {
         return parse(toFullIsoDate(match))
     }
 
-    /** Fills in what the isostring package lets a value leave out, e.g. "2026-12-08" -> "…T00:00:00.000Z". */
+    /** Fills in the parts an ISO date may leave out, e.g. "2026-12-08" -> "…T00:00:00.000Z". */
     private fun toFullIsoDate(match: MatchResult): String {
         val (date, time, seconds, fraction, zone) = match.destructured
         val fullTime = time.ifEmpty { "00:00" }
@@ -51,7 +48,7 @@ internal class DateCleaner {
     private companion object {
         val YEAR = Regex("\\d{4}")
 
-        /** The isostring package's pattern, with a group for each part. */
+        /** An ISO 8601 date, with a group for each part. */
         val ISO_DATE = Regex(
             "(\\d{4}-\\d{2}-\\d{2})(?:T(\\d{2}:\\d{2})(?::(\\d{2}))?(?:\\.(\\d{1,6}))?(Z|[+-]\\d{2}:\\d{2})?)?"
         )

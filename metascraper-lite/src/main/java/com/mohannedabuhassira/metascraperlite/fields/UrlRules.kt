@@ -5,7 +5,7 @@ import com.mohannedabuhassira.metascraperlite.page.LinkRels
 import com.mohannedabuhassira.metascraperlite.page.MetaTags
 import com.mohannedabuhassira.metascraperlite.page.Page
 
-/** metascraper-url (metascraper-url/src/index.js). */
+/** The page's own URL, from the first place that has one, else the URL it was fetched from. */
 internal class UrlRules(
     private val urlCleaner: UrlCleaner
 ) {

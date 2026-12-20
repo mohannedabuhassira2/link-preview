@@ -6,7 +6,7 @@ import com.mohannedabuhassira.metascraperlite.page.JsonLdPaths
 import com.mohannedabuhassira.metascraperlite.page.MetaTags
 import com.mohannedabuhassira.metascraperlite.page.Page
 
-/** metascraper-description (metascraper-description/src/index.js). */
+/** The page's description, from the first place that has one. */
 internal class DescriptionRules(
     private val textCleaner: TextCleaner,
 ) {

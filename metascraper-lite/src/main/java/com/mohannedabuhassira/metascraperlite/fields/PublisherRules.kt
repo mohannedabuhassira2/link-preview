@@ -6,7 +6,7 @@ import com.mohannedabuhassira.metascraperlite.page.JsonLdPaths
 import com.mohannedabuhassira.metascraperlite.page.MetaTags
 import com.mohannedabuhassira.metascraperlite.page.Page
 
-/** metascraper-publisher (metascraper-publisher/src/index.js). */
+/** The site's name, from the first place that has one. */
 internal class PublisherRules(
     private val textCleaner: TextCleaner,
 ) {
@@ -31,7 +31,7 @@ internal class PublisherRules(
         ) { textCleaner.publisher(it) }
     }
 
-    /** metascraper-publisher `getFromTitle`. */
+    /** The part of [title] after its last "-" or "|" separator. */
     private fun publisherFromTitle(title: String): String? {
         var result = TITLE_SEPARATOR.find(title)?.groupValues?.get(1) ?: return null
         while (true) {
@@ -48,7 +48,6 @@ internal class PublisherRules(
         const val TITLE = "title"
         const val ALT = "alt"
 
-        /** metascraper-publisher `REGEX_TITLE`: `/^.*?[-|]\s+(.*)$/`. */
         val TITLE_SEPARATOR = Regex("^.*?[-|][${Whitespace.CLASS_BODY}]+(.*)\\z")
     }
 }

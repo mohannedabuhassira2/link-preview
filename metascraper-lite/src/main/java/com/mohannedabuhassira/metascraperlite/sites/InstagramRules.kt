@@ -10,13 +10,12 @@ import kotlinx.serialization.json.Json
 import okhttp3.HttpUrl
 
 /**
- * metascraper-instagram (metascraper-instagram/src/index.js).
+ * Rules for Instagram links.
  *
- * Differs:
- * - `date`: JavaScript's `new Date("December 8, 2026 GMT")` accepts many formats; this accepts
- *   only "Month D, YYYY", with the month in English, in full or as its first three letters.
- * - `image`: searches the HTML it has, like metascraper, but that HTML ends with the head, and
- *   Instagram's `image_versions2` JSON sits in the body when it's there at all.
+ * - `date` reads only "Month D, YYYY", with the month in English, in full or as its first three
+ *   letters.
+ * - `image` looks for the `image_versions2` JSON in the HTML it has, which ends with the head;
+ *   Instagram puts that JSON in the body, when it's there at all.
  */
 internal class InstagramRules(
     private val textCleaner: TextCleaner,

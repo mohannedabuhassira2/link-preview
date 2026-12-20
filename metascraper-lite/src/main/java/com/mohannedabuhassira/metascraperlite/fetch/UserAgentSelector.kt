@@ -4,7 +4,7 @@ import com.mohannedabuhassira.metascraperlite.UserAgents
 import com.mohannedabuhassira.metascraperlite.sites.isUrlOnDomains
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
-/** The user agents a site answers with its fullest link-preview metadata. Not part of metascraper. */
+/** The user agents a site answers with its fullest link-preview metadata. */
 internal class UserAgentSelector {
     fun userAgentsFor(url: String): List<String> {
         val httpUrl = url.trim().toHttpUrlOrNull() ?: return UserAgents.LINK_PREVIEW_BOTS

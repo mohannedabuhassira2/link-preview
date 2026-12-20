@@ -3,9 +3,8 @@ package com.mohannedabuhassira.metascraperlite.sites
 import java.net.URLDecoder
 
 /**
- * A YouTube video's ID from any of its link forms, ported from the YouTube part of get-video-id 3,
- * the package metascraper-youtube uses. It matches on the URL as text, as get-video-id does,
- * trying each link form in get-video-id's order; the first that matches decides.
+ * A YouTube video's ID from any of its link forms. It matches on the URL as text, trying each
+ * link form in order; the first that matches decides.
  */
 internal class YouTubeVideoIdParser {
     fun parse(url: String): String? {
@@ -18,8 +17,8 @@ internal class YouTubeVideoIdParser {
     }
 
     /**
-     * Each link form, in get-video-id's order. A channel link like "/user/name" ends the search
-     * with no ID, before the forms after it are tried.
+     * Each link form, in order. A channel link like "/user/name" ends the search with no ID, before
+     * the forms after it are tried.
      */
     private fun idFrom(link: String): String? =
         idAfter(SHORT_LINK, link) // youtu.be/ID, y2u.be/ID, youtube://ID
@@ -83,10 +82,7 @@ internal class YouTubeVideoIdParser {
         return decodeUriComponent(target)
     }
 
-    /**
-     * JavaScript `decodeURIComponent`: unlike [URLDecoder], it keeps "+" as is. Null for a
-     * malformed escape, where JavaScript throws.
-     */
+    /** Percent-decoding that, unlike [URLDecoder], keeps "+" as is. Null for a malformed escape. */
     private fun decodeUriComponent(value: String): String? =
         try {
             URLDecoder.decode(value.replace("+", "%2B"), "UTF-8")

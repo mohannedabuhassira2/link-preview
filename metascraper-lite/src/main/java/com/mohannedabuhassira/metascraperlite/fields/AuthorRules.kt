@@ -7,7 +7,7 @@ import com.mohannedabuhassira.metascraperlite.page.JsonLdPaths
 import com.mohannedabuhassira.metascraperlite.page.MetaTags
 import com.mohannedabuhassira.metascraperlite.page.Page
 
-/** metascraper-author (metascraper-author/src/index.js). */
+/** The page's author, from the first place that has one. */
 internal class AuthorRules(
     private val textCleaner: TextCleaner,
     private val dateCleaner: DateCleaner,
@@ -36,7 +36,7 @@ internal class AuthorRules(
 
     private fun author(value: String?): String? = value?.let(textCleaner::author)
 
-    /** metascraper-author `strict`: at least two words. */
+    /** At least two words. */
     private fun strict(value: String?): String? = value?.takeIf(STRICT::containsMatchIn)
 
     private fun bylineWithoutDate(text: String): String? = text.takeIf { dateCleaner.date(it) == null }
@@ -52,7 +52,6 @@ internal class AuthorRules(
         const val AUTHOR_CLASS = "[class*=author]"
         const val BYLINE_CLASS = "[class*=byline]"
 
-        /** metascraper-author `REGEX_STRICT`: `/^\S+\s+\S+/`. */
         val STRICT = Regex("^[^${Whitespace.CLASS_BODY}]+[${Whitespace.CLASS_BODY}]+[^${Whitespace.CLASS_BODY}]+")
     }
 }

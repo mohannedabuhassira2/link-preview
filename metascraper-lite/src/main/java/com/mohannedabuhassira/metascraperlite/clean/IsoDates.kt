@@ -6,8 +6,8 @@ import java.util.Locale
 import java.util.TimeZone
 
 /**
- * JavaScript `new Date(epochMillis).toISOString()`. Null outside the range JavaScript dates
- * support, where `toISOString` throws. Uses `java.text` because `java.time` needs Android 8.
+ * [epochMillis] as an ISO 8601 string in UTC, or null for a time over 100 million days from 1970.
+ * Uses `java.text` because `java.time` needs Android 8.
  */
 internal fun isoStringOf(epochMillis: Long): String? {
     if (epochMillis !in -MAX_JS_DATE_MILLIS..MAX_JS_DATE_MILLIS) {

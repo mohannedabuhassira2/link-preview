@@ -9,11 +9,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.doubleOrNull
 
-/**
- * metascraper-logo (metascraper-logo/src/index.js).
- *
- * Not ported: the `filter` option.
- */
+/** The site's logo, from the first place that has one. */
 internal class LogoRules(
     private val imageUrlCleaner: ImageUrlCleaner
 ) {
@@ -36,7 +32,7 @@ internal class LogoRules(
         ) { imageUrlCleaner.clean(it, page.url) }
     }
 
-    /** metascraper-logo `toLogoUrl`: the logo's url, when its width and height are set and equal. */
+    /** The logo's URL, when its width and height are set and equal. */
     private fun squareLogoUrl(tags: HtmlTags, path: String): String? {
         val logo = tags.jsonLdObject(path) ?: return null
         val width = logo[WIDTH] as? JsonPrimitive ?: return null
@@ -57,7 +53,7 @@ internal class LogoRules(
             doubleOrNull?.let { it != 0.0 && !it.isNaN() } ?: (booleanOrNull == true)
         }
 
-    /** lodash `eq`: same type and value. */
+    /** Same type and value. */
     private fun JsonPrimitive.sameValueAs(other: JsonPrimitive): Boolean =
         when {
             isString != other.isString -> false

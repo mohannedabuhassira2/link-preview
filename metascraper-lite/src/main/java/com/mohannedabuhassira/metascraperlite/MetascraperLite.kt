@@ -31,11 +31,10 @@ import okhttp3.OkHttpClient
 import org.jsoup.nodes.Document
 
 /**
- * A lightweight metascraper: its rules, limited to the steps that need only a page's URL and its
- * `<head>`. Only the `<head>` is downloaded, so a page of hundreds of KB costs a few KB.
+ * Reads a page's metadata (title, description, image and so on) from its URL and its `<head>`.
+ * Only the `<head>` is downloaded, so a page of hundreds of KB costs a few KB.
  *
- * For each field the matching site package's rule runs first, then metascraper's generic rules,
- * as metascraper does.
+ * For each field, the rules for the page's site run first, then the rules for every page.
  *
  * @param httpClient used for every request; redirects are followed as it's configured to.
  */

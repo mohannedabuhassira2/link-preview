@@ -5,30 +5,25 @@ import com.mohannedabuhassira.metascraperlite.page.JsonLdPaths
 import com.mohannedabuhassira.metascraperlite.page.MetaTags
 import com.mohannedabuhassira.metascraperlite.page.Page
 
-/**
- * metascraper-date (metascraper-date/src/index.js): its `date` field, which tries the modified
- * date, then the published date, then any date.
- *
- * Not ported: the separate `datePublished` and `dateModified` fields, which are opt-in.
- */
+/** The page's date: the modified date, then the published date, then any date. */
 internal class DateRules(
     private val dateCleaner: DateCleaner,
 ) {
     fun date(page: Page): String? {
         val tags = page.tags
         return firstOf(
-            // dateModifiedRules
+            // The modified date
             { tags.jsonLd(JsonLdPaths.DATE_MODIFIED) },
             { tags.attr(MODIFIED_TIME, CONTENT) },
             { tags.attr(ITEMPROP_DATE_MODIFIED, CONTENT) },
-            // datePublishedRules
+            // The published date
             { tags.jsonLd(JsonLdPaths.DATE_PUBLISHED) },
             { tags.jsonLd(JsonLdPaths.DATE_CREATED) },
             { tags.attr(PUBLISHED_TIME, CONTENT) },
             { tags.attr(ITEMPROP_DATE_PUBLISHED, CONTENT) },
             { tags.attr(ITEMPROP_DATE_PUBLISHED, TITLE) },
             { tags.firstText(PUBLISH_CLASS) },
-            // dateRules
+            // Any date
             { tags.meta(MetaTags.DATE) },
             { tags.attr(ITEMPROP_DATE, CONTENT) },
             { tags.attr(ITEMPROP_DATE, TITLE) },

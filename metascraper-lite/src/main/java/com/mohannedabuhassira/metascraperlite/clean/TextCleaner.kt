@@ -3,9 +3,8 @@ package com.mohannedabuhassira.metascraperlite.clean
 import java.util.Locale
 
 /**
- * metascraper-helpers' text validators (metascraper-helpers/src/text.js), which every rule's value
- * goes through, as metascraper's `toRule` does. Each returns null where metascraper's returns
- * nothing or an empty string, so the next rule is tried.
+ * Cleans the text rules find: collapses whitespace, and returns null for a value that can't be
+ * used, so the next rule is tried.
  */
 internal class TextCleaner {
     fun title(value: String): String? =
@@ -21,10 +20,7 @@ internal class TextCleaner {
         condenseWhitespace(value)
             .ifEmpty { null }
 
-    /**
-     * Differs: rejects a value that starts with "http(s)://" or "www."; metascraper's `isUrl`
-     * rejects one only when the whole value is a URL.
-     */
+    /** Rejects a value that starts with "http(s)://" or "www.", or is over [AUTHOR_MAX_LENGTH]. */
     fun author(value: String): String? {
         if (value.isEmpty() || value.length > AUTHOR_MAX_LENGTH || URL_LIKE.containsMatchIn(value)) {
             return null
@@ -36,10 +32,7 @@ internal class TextCleaner {
             .ifEmpty { null }
     }
 
-    /**
-     * Differs: the ISO 639 codes come from [Locale]; metascraper uses the iso-639-3 package's
-     * table, which lists the same 2-letter languages.
-     */
+    /** A two-letter ISO 639 code from [Locale]; three-letter codes are mapped to theirs. */
     fun lang(value: String): String? {
         val key = condenseWhitespace(value).lowercase()
         if (key.length == 3) {

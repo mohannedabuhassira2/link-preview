@@ -5,7 +5,7 @@ import com.mohannedabuhassira.metascraperlite.page.JsonLdPaths
 import com.mohannedabuhassira.metascraperlite.page.MetaTags
 import com.mohannedabuhassira.metascraperlite.page.Page
 
-/** metascraper-title (metascraper-title/src/index.js). */
+/** The page's title, from the first place that has one. */
 internal class TitleRules(
     private val textCleaner: TextCleaner,
 ) {

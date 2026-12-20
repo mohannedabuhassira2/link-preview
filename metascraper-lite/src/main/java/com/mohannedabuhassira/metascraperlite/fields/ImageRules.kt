@@ -6,13 +6,7 @@ import com.mohannedabuhassira.metascraperlite.page.JsonLdPaths
 import com.mohannedabuhassira.metascraperlite.page.MetaTags
 import com.mohannedabuhassira.metascraperlite.page.Page
 
-/**
- * metascraper-image (metascraper-image/src/index.js).
- *
- * Not ported: the four `<img>` steps (`article img[src]`, `#content img[src]`, author images and
- * visible images), with their candidate budget, visibility and placeholder checks. A <head> has
- * no `<img>` for them to find.
- */
+/** The page's preview image, from the first place that has one. */
 internal class ImageRules(
     private val imageUrlCleaner: ImageUrlCleaner
 ) {

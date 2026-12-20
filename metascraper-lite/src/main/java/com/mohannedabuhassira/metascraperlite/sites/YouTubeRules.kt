@@ -11,11 +11,11 @@ import kotlinx.coroutines.coroutineScope
 import okhttp3.HttpUrl
 
 /**
- * metascraper-youtube (metascraper-youtube/src/index.js).
+ * Rules for YouTube links.
  *
- * Differs: `author` and `date` read microdata YouTube writes in a `<div>` right after its meta
- * tags. That `<div>` ends the parsed head, so it's just past where `HeadFetcher` stops reading
- * and they find nothing.
+ * `author` and `date` read microdata YouTube writes in a `<div>` right after its meta tags. That
+ * `<div>` ends the parsed head, so it's just past where `HeadFetcher` stops reading and they find
+ * nothing.
  */
 internal class YouTubeRules(
     private val reachableUrl: ReachableUrl,
@@ -31,8 +31,8 @@ internal class YouTubeRules(
             ?.let(textCleaner::title)
 
     /**
-     * My addition, not in metascraper: for a Shorts link, the portrait thumbnail
-     * ([SHORTS_THUMBNAIL]) is tried first, as the others are 16:9 frames cropped from a 9:16 video.
+     * For a Shorts link, the portrait thumbnail ([SHORTS_THUMBNAIL]) is tried first, as the others
+     * are 16:9 frames cropped from a 9:16 video.
      */
     override suspend fun image(page: Page): String? {
         val id = videoIdParser.parse(page.url.toString()) ?: return null
