@@ -1,9 +1,10 @@
-package com.mohannedabuhassira.metascraperlite.generic
+package com.mohannedabuhassira.metascraperlite.fields
 
-import com.mohannedabuhassira.metascraperlite.html.HtmlTags
-import com.mohannedabuhassira.metascraperlite.html.JsonLdPaths
-import com.mohannedabuhassira.metascraperlite.html.MetaTags
-import com.mohannedabuhassira.metascraperlite.rules.Page
+import com.mohannedabuhassira.metascraperlite.clean.toImageUrl
+import com.mohannedabuhassira.metascraperlite.page.HtmlTags
+import com.mohannedabuhassira.metascraperlite.page.JsonLdPaths
+import com.mohannedabuhassira.metascraperlite.page.MetaTags
+import com.mohannedabuhassira.metascraperlite.page.Page
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.doubleOrNull

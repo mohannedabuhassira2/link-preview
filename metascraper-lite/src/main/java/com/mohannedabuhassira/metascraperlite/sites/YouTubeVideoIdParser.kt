@@ -1,4 +1,4 @@
-package com.mohannedabuhassira.metascraperlite.videoid
+package com.mohannedabuhassira.metascraperlite.sites
 
 import java.net.URLDecoder
 

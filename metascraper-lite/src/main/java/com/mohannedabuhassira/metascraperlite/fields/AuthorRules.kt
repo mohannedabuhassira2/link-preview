@@ -1,11 +1,11 @@
-package com.mohannedabuhassira.metascraperlite.generic
+package com.mohannedabuhassira.metascraperlite.fields
 
-import com.mohannedabuhassira.metascraperlite.html.JsonLdPaths
-import com.mohannedabuhassira.metascraperlite.html.MetaTags
-import com.mohannedabuhassira.metascraperlite.rules.Page
-import com.mohannedabuhassira.metascraperlite.text.DateCleaner
-import com.mohannedabuhassira.metascraperlite.text.TextCleaner
-import com.mohannedabuhassira.metascraperlite.text.Whitespace
+import com.mohannedabuhassira.metascraperlite.clean.DateCleaner
+import com.mohannedabuhassira.metascraperlite.clean.TextCleaner
+import com.mohannedabuhassira.metascraperlite.clean.Whitespace
+import com.mohannedabuhassira.metascraperlite.page.JsonLdPaths
+import com.mohannedabuhassira.metascraperlite.page.MetaTags
+import com.mohannedabuhassira.metascraperlite.page.Page
 
 /** metascraper-author (metascraper-author/src/index.js). */
 internal class AuthorRules(

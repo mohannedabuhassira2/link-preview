@@ -1,8 +1,9 @@
-package com.mohannedabuhassira.metascraperlite.generic
+package com.mohannedabuhassira.metascraperlite.fields
 
-import com.mohannedabuhassira.metascraperlite.html.LinkRels
-import com.mohannedabuhassira.metascraperlite.html.MetaTags
-import com.mohannedabuhassira.metascraperlite.rules.Page
+import com.mohannedabuhassira.metascraperlite.clean.toUrl
+import com.mohannedabuhassira.metascraperlite.page.LinkRels
+import com.mohannedabuhassira.metascraperlite.page.MetaTags
+import com.mohannedabuhassira.metascraperlite.page.Page
 
 /** metascraper-url (metascraper-url/src/index.js). */
 internal class UrlRules {

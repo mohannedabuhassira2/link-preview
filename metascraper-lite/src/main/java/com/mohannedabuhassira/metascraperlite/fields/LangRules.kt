@@ -1,8 +1,8 @@
-package com.mohannedabuhassira.metascraperlite.generic
+package com.mohannedabuhassira.metascraperlite.fields
 
-import com.mohannedabuhassira.metascraperlite.html.MetaTags
-import com.mohannedabuhassira.metascraperlite.rules.Page
-import com.mohannedabuhassira.metascraperlite.text.TextCleaner
+import com.mohannedabuhassira.metascraperlite.clean.TextCleaner
+import com.mohannedabuhassira.metascraperlite.page.MetaTags
+import com.mohannedabuhassira.metascraperlite.page.Page
 
 /** metascraper-lang (metascraper-lang/src/index.js). */
 internal class LangRules(

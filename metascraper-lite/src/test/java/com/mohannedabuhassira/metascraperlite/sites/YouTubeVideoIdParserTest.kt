@@ -1,4 +1,4 @@
-package com.mohannedabuhassira.metascraperlite.videoid
+package com.mohannedabuhassira.metascraperlite.sites
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

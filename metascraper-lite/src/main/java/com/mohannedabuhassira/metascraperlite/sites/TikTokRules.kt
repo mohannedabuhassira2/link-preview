@@ -1,11 +1,10 @@
 package com.mohannedabuhassira.metascraperlite.sites
 
-import com.mohannedabuhassira.metascraperlite.html.MetaTags
-import com.mohannedabuhassira.metascraperlite.rules.Page
-import com.mohannedabuhassira.metascraperlite.rules.SiteRules
-import com.mohannedabuhassira.metascraperlite.rules.isUrlOnDomains
-import com.mohannedabuhassira.metascraperlite.text.TextCleaner
-import com.mohannedabuhassira.metascraperlite.text.isoStringOf
+import com.mohannedabuhassira.metascraperlite.clean.TextCleaner
+import com.mohannedabuhassira.metascraperlite.clean.isoStringOf
+import com.mohannedabuhassira.metascraperlite.clean.toImageUrl
+import com.mohannedabuhassira.metascraperlite.page.MetaTags
+import com.mohannedabuhassira.metascraperlite.page.Page
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive

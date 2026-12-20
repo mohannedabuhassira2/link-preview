@@ -1,4 +1,4 @@
-package com.mohannedabuhassira.metascraperlite.text
+package com.mohannedabuhassira.metascraperlite.clean
 
 /**
  * Port of metascraper's `smartquotes` helper (metascraper-helpers/src/smartquotes.js).

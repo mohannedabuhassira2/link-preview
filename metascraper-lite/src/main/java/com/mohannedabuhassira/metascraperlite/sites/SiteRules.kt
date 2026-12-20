@@ -1,19 +1,7 @@
-package com.mohannedabuhassira.metascraperlite.rules
+package com.mohannedabuhassira.metascraperlite.sites
 
-import com.mohannedabuhassira.metascraperlite.html.HtmlTags
+import com.mohannedabuhassira.metascraperlite.page.Page
 import okhttp3.HttpUrl
-
-/** What every rule reads: the page's URL and its <head>. */
-internal class Page(
-    /** The page's URL after redirects, or [requestedUrl] when there's no page. */
-    val url: HttpUrl,
-    /** The URL as given, before redirects, e.g. a youtu.be or t.co short link. */
-    val requestedUrl: HttpUrl,
-    val tags: HtmlTags
-) {
-    /** Both URLs, the given one first, for rules that read IDs or usernames from the path. */
-    val urls: List<HttpUrl> get() = listOf(requestedUrl, url).distinct()
-}
 
 /**
  * A metascraper site package, e.g. metascraper-x. Each field's rule runs before the generic

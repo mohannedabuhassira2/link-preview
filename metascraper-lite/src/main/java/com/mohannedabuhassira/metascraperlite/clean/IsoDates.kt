@@ -1,4 +1,4 @@
-package com.mohannedabuhassira.metascraperlite.text
+package com.mohannedabuhassira.metascraperlite.clean
 
 import java.text.SimpleDateFormat
 import java.util.Date

@@ -1,13 +1,11 @@
 package com.mohannedabuhassira.metascraperlite.sites
 
+import com.mohannedabuhassira.metascraperlite.clean.DateCleaner
+import com.mohannedabuhassira.metascraperlite.clean.TextCleaner
 import com.mohannedabuhassira.metascraperlite.fetch.ReachableUrl
-import com.mohannedabuhassira.metascraperlite.rules.Page
-import com.mohannedabuhassira.metascraperlite.rules.SiteRules
-import com.mohannedabuhassira.metascraperlite.rules.isUrlOnDomains
-import com.mohannedabuhassira.metascraperlite.generic.firstOf
-import com.mohannedabuhassira.metascraperlite.text.DateCleaner
-import com.mohannedabuhassira.metascraperlite.text.TextCleaner
-import com.mohannedabuhassira.metascraperlite.videoid.YouTubeVideoIdParser
+import com.mohannedabuhassira.metascraperlite.fetch.await
+import com.mohannedabuhassira.metascraperlite.fields.firstOf
+import com.mohannedabuhassira.metascraperlite.page.Page
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import okhttp3.HttpUrl

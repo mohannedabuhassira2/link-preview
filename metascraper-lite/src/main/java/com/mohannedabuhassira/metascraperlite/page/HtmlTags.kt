@@ -1,6 +1,9 @@
-package com.mohannedabuhassira.metascraperlite.html
+package com.mohannedabuhassira.metascraperlite.page
 
-import com.mohannedabuhassira.metascraperlite.text.condenseWhitespace
+import com.mohannedabuhassira.metascraperlite.clean.condenseWhitespace
+import com.mohannedabuhassira.metascraperlite.clean.toDeclaredImageUrl
+import com.mohannedabuhassira.metascraperlite.clean.toImageUrl
+import com.mohannedabuhassira.metascraperlite.clean.toUrl
 import kotlinx.serialization.json.JsonObject
 import okhttp3.HttpUrl
 import org.jsoup.nodes.Document

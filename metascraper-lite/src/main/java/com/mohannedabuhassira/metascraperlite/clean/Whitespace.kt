@@ -1,4 +1,4 @@
-package com.mohannedabuhassira.metascraperlite.text
+package com.mohannedabuhassira.metascraperlite.clean
 
 /** Whitespace as JavaScript's `\s` defines it, for use inside a regex character class. */
 internal object Whitespace {

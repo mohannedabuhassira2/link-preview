@@ -1,4 +1,4 @@
-package com.mohannedabuhassira.metascraperlite.html
+package com.mohannedabuhassira.metascraperlite.page
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray

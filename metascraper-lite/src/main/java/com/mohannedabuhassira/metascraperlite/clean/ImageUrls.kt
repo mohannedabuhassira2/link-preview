@@ -1,4 +1,4 @@
-package com.mohannedabuhassira.metascraperlite.html
+package com.mohannedabuhassira.metascraperlite.clean
 
 import okhttp3.HttpUrl
 

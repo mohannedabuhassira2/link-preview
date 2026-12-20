@@ -1,7 +1,7 @@
 package com.mohannedabuhassira.metascraperlite.fetch
 
 import com.mohannedabuhassira.metascraperlite.UserAgents
-import com.mohannedabuhassira.metascraperlite.rules.isUrlOnDomains
+import com.mohannedabuhassira.metascraperlite.sites.isUrlOnDomains
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 /** The user agents a site answers with its fullest link-preview metadata. Not part of metascraper. */

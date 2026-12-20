@@ -1,4 +1,4 @@
-package com.mohannedabuhassira.metascraperlite.generic
+package com.mohannedabuhassira.metascraperlite.fields
 
 import com.mohannedabuhassira.metascraperlite.Metadata
 import com.mohannedabuhassira.metascraperlite.MetascraperLite
