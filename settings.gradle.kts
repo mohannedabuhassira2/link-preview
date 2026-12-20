@@ -16,5 +16,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "MetascraperLite"
-include(":metascraper-lite")
+rootProject.name = "LinkPreview"
+include(":link-preview")
