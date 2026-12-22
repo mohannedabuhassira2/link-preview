@@ -57,7 +57,7 @@ internal class MetadataExtractor(httpClient: OkHttpClient) {
         RedditRules(textCleaner, imageUrlCleaner),
         YouTubeRules(ReachableUrl(httpClient), YouTubeVideoIdParser(), textCleaner, dateCleaner),
         InstagramRules(textCleaner, imageUrlCleaner),
-        TikTokRules(textCleaner, imageUrlCleaner),
+        TikTokRules(textCleaner),
         FacebookRules(textCleaner),
         BlueskyRules(textCleaner, dateCleaner, imageUrlCleaner),
         SpotifyRules(textCleaner),

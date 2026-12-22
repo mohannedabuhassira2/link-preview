@@ -2,90 +2,73 @@ package com.mohannedabuhassira.linkpreview.sites
 
 import com.mohannedabuhassira.linkpreview.clean.ImageUrlCleaner
 import com.mohannedabuhassira.linkpreview.clean.TextCleaner
+import com.mohannedabuhassira.linkpreview.clean.isoStringOf
+import com.mohannedabuhassira.linkpreview.fields.firstOf
 import com.mohannedabuhassira.linkpreview.page.LinkRels
 import com.mohannedabuhassira.linkpreview.page.MetaTags
 import com.mohannedabuhassira.linkpreview.page.Page
-import kotlinx.serialization.SerializationException
-import kotlinx.serialization.json.Json
 import okhttp3.HttpUrl
+import java.text.ParseException
+import java.text.SimpleDateFormat
+import java.util.Locale
+import java.util.TimeZone
 
 /**
- * Rules for Instagram links.
- *
- * - `date` reads only "Month D, YYYY", with the month in English, in full or as its first three
- *   letters.
- * - `image` looks for the `image_versions2` JSON in the HTML it has, which ends with the head;
- *   Instagram puts that JSON in the body, when it's there at all.
+ * Rules for Instagram links. A post's og:title is "Name on Instagram: …" and its og:description
+ * "3,262 likes, 0 comments - handle on December 8, 2026: \"caption\"", or only the caption,
+ * depending on the bot that asked. A profile's description tag is "104M Followers, … - Name
+ * (@handle) on Instagram: \"bio\"". All of it is in English.
  */
 internal class InstagramRules(
     private val textCleaner: TextCleaner,
-    private val imageUrlCleaner: ImageUrlCleaner
+    private val imageUrlCleaner: ImageUrlCleaner,
 ) : SiteRules {
     override fun test(url: HttpUrl): Boolean = isUrlOnDomains(url, DOMAINS)
-
-    override fun author(page: Page): String? =
-        page.tags.meta(MetaTags.OG_TITLE)
-            ?.substringBefore(" on Instagram")
-            ?.let(textCleaner::author)
-
-    override fun date(page: Page): String? {
-        val description = page.tags.meta(MetaTags.OG_DESCRIPTION) ?: return null
-        val dateText = DATE_IN_DESCRIPTION.find(description)?.groupValues?.get(1) ?: return null
-
-        return toIsoDate(dateText)
-    }
 
     override fun title(page: Page): String? =
         page.tags.meta(MetaTags.TWITTER_TITLE)
             ?.let(textCleaner::title)
 
-    override suspend fun image(page: Page): String? {
-        if (!POST_PATH.containsMatchIn(page.url.encodedPath)) {
-            return null
-        }
+    override fun author(page: Page): String? =
+        page.tags.meta(MetaTags.OG_TITLE)
+            ?.takeIf { AUTHOR_END in it }
+            ?.substringBefore(AUTHOR_END)
+            ?.let(textCleaner::author)
 
-        return imageUrlCleaner.clean(firstImageVersion(page.tags.html), page.url)
+    /** The caption or bio quoted after the counts. Text without counts is left to the rules for every page. */
+    override fun description(page: Page): String? =
+        firstOf(
+            { page.tags.meta(MetaTags.OG_DESCRIPTION) },
+            { page.tags.meta(MetaTags.DESCRIPTION) },
+        ) { description -> QUOTED_AFTER_COUNTS.matchEntire(description)?.groupValues?.get(1)?.let(textCleaner::description) }
+
+    override fun date(page: Page): String? {
+        val description = page.tags.meta(MetaTags.OG_DESCRIPTION) ?: return null
+        val date = DATE_IN_DESCRIPTION.find(description)?.groupValues?.get(1) ?: return null
+
+        val format = SimpleDateFormat(DATE_PATTERN, Locale.ENGLISH)
+        format.isLenient = false
+        format.timeZone = TimeZone.getTimeZone("UTC")
+        return try {
+            format.parse(date)?.let { isoStringOf(it.time) }
+        } catch (_: ParseException) {
+            null
+        }
     }
 
+    /** The 180px apple-touch-icon; the icon tagged 192x192 is really 32x32. */
     override fun logo(page: Page): String? =
         imageUrlCleaner.clean(page.tags.link(LinkRels.APPLE_TOUCH_ICON, sizes = "180x180"), page.url)
-
-    private fun firstImageVersion(html: String): String? {
-        val raw = IMAGE_VERSION.find(html)?.groupValues?.get(1) ?: return null
-
-        return try {
-            Json.decodeFromString<String>("\"$raw\"")
-        } catch (_: SerializationException) {
-            null
-        } catch (_: IllegalArgumentException) {
-            null
-        }
-    }
-
-    // TODO: Possibly to a util class
-    private fun toIsoDate(text: String): String? {
-        val match = MONTH_DAY_YEAR.matchEntire(text.trim()) ?: return null
-        val (monthName, day, year) = match.destructured
-
-        val month = MONTHS.indexOfFirst { it.startsWith(monthName.lowercase()) && monthName.length >= 3 } + 1
-        if (month == 0 || day.toInt() !in 1..31) {
-            return null
-        }
-
-        return "$year-${month.toString().padStart(2, '0')}-${day.padStart(2, '0')}T00:00:00.000Z"
-    }
 
     private companion object {
         val DOMAINS = listOf("instagram.com")
 
-        val POST_PATH = Regex("/(?:p|reels?|tv|stories)/")
-        val IMAGE_VERSION = Regex("\"image_versions2\":\\{\"candidates\":\\[\\{[^\\[]*?\"url\":\"([^\"]+)\"")
+        const val AUTHOR_END = " on Instagram"
+
+        /** "1,223 likes: \"caption\"", the closing quote missing when the caption was cut. */
+        val QUOTED_AFTER_COUNTS = Regex("\\d[^\"]*?: \"([\\s\\S]*?)\"?\\.?")
 
         val DATE_IN_DESCRIPTION = Regex("on ([^,]+, \\d{4})")
-        val MONTH_DAY_YEAR = Regex("([A-Za-z]+) (\\d{1,2}), (\\d{4})")
-        val MONTHS = listOf(
-            "january", "february", "march", "april", "may", "june",
-            "july", "august", "september", "october", "november", "december",
-        )
+        const val DATE_PATTERN = "MMMM d, yyyy"
     }
 }

@@ -74,7 +74,7 @@ internal class YouTubeRules(
             "youtube.com", "youtu.be", "youtube-nocookie.com", "youtubekids.com",
             "youtube.googleapis.com", "i.ytimg.com",
         )
-        const val TITLE_SUFFIX = " - YouTube"
+        val TITLE_SUFFIX = Regex("(?:^|\\s+)- YouTube\\z")
 
         const val USER_INFO = "[class*=user-info]"
         const val AUTHOR_NAME = "[itemprop=author] [itemprop=name]"

@@ -1,12 +1,10 @@
 package com.mohannedabuhassira.linkpreview.sites
 
-import com.mohannedabuhassira.linkpreview.clean.ImageUrlCleaner
 import com.mohannedabuhassira.linkpreview.clean.TextCleaner
 import com.mohannedabuhassira.linkpreview.testing.page
 import com.mohannedabuhassira.linkpreview.testing.passValuesThrough
 import io.mockk.MockKAnnotations
 import io.mockk.impl.annotations.MockK
-import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
@@ -16,67 +14,104 @@ class TikTokRulesTest {
     @MockK
     private lateinit var textCleaner: TextCleaner
 
-    @MockK
-    private lateinit var imageUrlCleaner: ImageUrlCleaner
-
     private lateinit var sut: TikTokRules
 
     @BeforeEach
     fun setUp() {
         MockKAnnotations.init(this)
         textCleaner.passValuesThrough()
-        imageUrlCleaner.passValuesThrough()
-        sut = TikTokRules(textCleaner, imageUrlCleaner)
+        sut = TikTokRules(textCleaner)
     }
 
     @Test
-    fun `a video shared to bots gets its author from the og title and its date from the video id`() {
+    fun `a video's author is the name after TikTok in its og title`() {
         // given
-        val page = page("https://www.tiktok.com/@temsbaby/video/7625065799304138005") {
-            property("og:title", "Watch the full video now! TikTok · Tems")
+        val page = page("https://www.tiktok.com/@scout2015/video/6718335390845095173") {
+            property("og:title", "Watch the full video now! TikTok · Scout, Suki & Stella")
         }
 
         // when
-        val title = sut.title(page)
         val author = sut.author(page)
-        val date = sut.date(page)
-        val description = sut.description(page)
+        val title = sut.title(page)
 
         // then
-        assertEquals("Watch the full video now! TikTok · Tems (@temsbaby) on TikTok", title)
-        assertEquals("Watch the full video now! TikTok · Tems", author)
-        assertEquals("2026-04-05T00:29:37.000Z", date)
-        assertNull(description)
-    }
-
-    @Test
-    fun `the page's video data wins over its og tags`() = runTest {
-        // given
-        val videoData = """
-            {"__DEFAULT_SCOPE__":{"webapp.video-detail":{"itemInfo":{"itemStruct":{
-              "desc":"Scramble up ur name & I’ll try to guess it",
-              "createTime":"1589470496",
-              "author":{"nickname":"Scout, Suki & Stella","uniqueId":"scout2015"},
-              "video":{"cover":"https://cdn.example.com/cover.jpg"}
-            }}}}}
-        """.trimIndent()
-        val page = page("https://www.tiktok.com/@scout2015/video/abc") {
-            property("og:title", "Someone else on TikTok")
-            raw("""<script id="__UNIVERSAL_DATA_FOR_REHYDRATION__" type="application/json">$videoData</script>""")
-        }
-
-        // when
-        val title = sut.title(page)
-        val author = sut.author(page)
-        val description = sut.description(page)
-        val image = sut.image(page)
-        val date = sut.date(page)
-
-        // then
-        assertEquals("Scout, Suki & Stella (@scout2015) on TikTok", title)
         assertEquals("Scout, Suki & Stella", author)
-        assertEquals("Scramble up ur name & I’ll try to guess it", description)
-        assertEquals("https://cdn.example.com/cover.jpg", image)
-        assertEquals("2020-05-14T15:34:56.000Z", date)
+        assertEquals("Scout, Suki & Stella (@scout2015) on TikTok", title)
+    }
+
+    @Test
+    fun `a profile's author is the name before 'on TikTok'`() {
+        // given
+        val titles = listOf("NASA on TikTok", "NASA (@nasa) | TikTok", "NASA | TikTok")
+        val pages = titles.map { title -> page("https://www.tiktok.com/@nasa") { property("og:title", title) } }
+
+        // when
+        val authors = pages.map(sut::author)
+
+        // then
+        assertEquals(listOf("NASA", "NASA", "NASA"), authors)
+    }
+
+    @Test
+    fun `without a username in the url the title is the name alone`() {
+        // given
+        val page = page("https://www.tiktok.com/tag/robots") { property("og:title", "Robots on TikTok") }
+
+        // when
+        val title = sut.title(page)
+
+        // then
+        assertEquals("Robots", title)
+    }
+
+    @Test
+    fun `a video's date is read from its id`() {
+        // given
+        val page = page("https://www.tiktok.com/@temsbaby/video/7625065799304138005?lang=en")
+
+        // when
+        val date = sut.date(page)
+
+        // then
+        assertEquals("2026-04-05T00:29:37.000Z", date)
+    }
+
+    @Test
+    fun `a page that isn't a video has no date`() {
+        // given
+        val pages = listOf(
+            page("https://www.tiktok.com/@nasa"),
+            page("https://www.tiktok.com/@nasa/video/e1lxjg8m0kw3dh"),
+        )
+
+        // when
+        val dates = pages.map(sut::date)
+
+        // then
+        assertEquals(listOf(null, null), dates)
+    }
+
+    @Test
+    fun `a page without an og title is left to the rules for every page`() {
+        // given
+        val page = page("https://www.tiktok.com/@nasa") { title("TikTok - Make Your Day") }
+
+        // when
+        val fields = listOf(sut.author(page), sut.title(page))
+
+        // then
+        assertEquals(listOf(null, null), fields)
+    }
+
+    @Test
+    fun `the publisher is TikTok`() {
+        // given
+        val page = page("https://www.tiktok.com/@nasa")
+
+        // when
+        val publisher = sut.publisher(page)
+
+        // then
+        assertEquals("TikTok", publisher)
     }
 }

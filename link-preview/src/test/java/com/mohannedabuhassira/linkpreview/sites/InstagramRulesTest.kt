@@ -8,7 +8,6 @@ import io.mockk.MockKAnnotations
 import io.mockk.every
 import io.mockk.impl.annotations.MockK
 import io.mockk.verify
-import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
@@ -37,7 +36,6 @@ class InstagramRulesTest {
         property("og:description", "3,262 likes, 0 comments - albiinabajraktari on December 8, 2026: \"Caption\"")
         link("apple-touch-icon", "/touch-76.png", sizes = "76x76")
         link("apple-touch-icon", "/touch-180.png", sizes = "180x180")
-        raw("""<script>{"image_versions2":{"candidates":[{"height":1350,"url":"https:\/\/cdn.example.com\/1080.jpg?a=1&b=2","width":1080}]}}</script>""")
     }
 
     @Test
@@ -77,6 +75,67 @@ class InstagramRulesTest {
     }
 
     @Test
+    fun `a profile has no author, as its og title isn't "name on Instagram"`() {
+        // given
+        val page = page("https://www.instagram.com/nasa/") {
+            property("og:title", "NASA (@nasa) • Instagram profile")
+        }
+
+        // when
+        val author = sut.author(page)
+
+        // then
+        assertNull(author)
+    }
+
+    @Test
+    fun `a description is the caption quoted after its counts`() {
+        // given
+        val descriptions = listOf(
+            "3,262 likes, 0 comments - albiinabajraktari on December 8, 2026: \"Robots are here\"",
+            "1,223 likes: \"Robots are here",
+        )
+        val pages = descriptions.map { description ->
+            page("https://www.instagram.com/p/1/") { property("og:description", description) }
+        }
+
+        // when
+        val result = pages.map(sut::description)
+
+        // then
+        assertEquals(listOf("Robots are here", "Robots are here"), result)
+    }
+
+    @Test
+    fun `a profile's description is the bio quoted in its description tag`() {
+        // given
+        val page = page("https://www.instagram.com/nasa/") {
+            property("og:description", "104M Followers, 96 Following, 5,062 Posts - See Instagram photos and videos from NASA (@nasa)")
+            meta("description", "104M Followers, 96 Following, 5,062 Posts - NASA (@nasa) on Instagram: \"Exploring the universe\"")
+        }
+
+        // when
+        val description = sut.description(page)
+
+        // then
+        assertEquals("Exploring the universe", description)
+    }
+
+    @Test
+    fun `a caption without counts is left to the rules for every page`() {
+        // given
+        val page = page("https://www.instagram.com/p/1/") {
+            property("og:description", "Robots are here: \"quoted\" and more")
+        }
+
+        // when
+        val description = sut.description(page)
+
+        // then
+        assertNull(description)
+    }
+
+    @Test
     fun `the logo is the 180px apple touch icon`() {
         // given
         val page = postPage
@@ -86,32 +145,5 @@ class InstagramRulesTest {
 
         // then
         assertEquals("/touch-180.png", logo)
-    }
-
-    @Test
-    fun `a post's image is the full-size version from its image data`() = runTest {
-        // given
-        val page = postPage
-
-        // when
-        val image = sut.image(page)
-
-        // then
-        assertEquals("https://cdn.example.com/1080.jpg?a=1&b=2", image)
-    }
-
-    @Test
-    fun `a profile leaves its image to the rules for every page`() = runTest {
-        // given
-        val page = page("https://www.instagram.com/albiinabajraktari/") {
-            raw("""<script>{"image_versions2":{"candidates":[{"url":"https://cdn.example.com/1080.jpg"}]}}</script>""")
-        }
-
-        // when
-        val image = sut.image(page)
-
-        // then
-        assertNull(image)
-        verify(exactly = 0) { imageUrlCleaner.clean(any(), any()) }
     }
 }

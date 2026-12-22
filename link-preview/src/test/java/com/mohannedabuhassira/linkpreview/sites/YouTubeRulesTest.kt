@@ -11,6 +11,7 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.impl.annotations.MockK
 import io.mockk.impl.annotations.RelaxedMockK
+import io.mockk.verify
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -53,6 +54,23 @@ class YouTubeRulesTest {
 
         // then
         assertEquals("Piano Solo - Calm Piano Music", title)
+    }
+
+    @Test
+    fun `a page whose title is only the YouTube suffix leaves its title to the rules for every page`() {
+        // given
+        every { textCleaner.title("") } returns null
+        val page = page("https://www.youtube.com/@NASA") {
+            title(" - YouTube")
+            property("og:title", "NASA")
+        }
+
+        // when
+        val title = sut.title(page)
+
+        // then
+        assertNull(title)
+        verify { textCleaner.title("") }
     }
 
     @Test

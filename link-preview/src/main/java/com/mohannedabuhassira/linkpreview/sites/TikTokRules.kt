@@ -1,96 +1,68 @@
 package com.mohannedabuhassira.linkpreview.sites
 
-import com.mohannedabuhassira.linkpreview.clean.ImageUrlCleaner
 import com.mohannedabuhassira.linkpreview.clean.TextCleaner
 import com.mohannedabuhassira.linkpreview.clean.isoStringOf
 import com.mohannedabuhassira.linkpreview.page.MetaTags
 import com.mohannedabuhassira.linkpreview.page.Page
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
 import okhttp3.HttpUrl
 import java.math.BigInteger
 
 /**
- * Rules for TikTok links.
+ * Rules for TikTok links. TikTok sends its page data only to browsers, so these read og:title and
+ * the URL:
  *
- * The rules that read the `__UNIVERSAL_DATA_FOR_REHYDRATION__` script search the HTML this has,
- * which ends with the <head>. TikTok serves that script only to browsers, in the body, so for
- * link-preview bots they find nothing and the og:title and URL rules apply.
+ * - The name is in og:title: "Watch the full video now! TikTok · Name" for a video, "Name on
+ *   TikTok" for a profile.
+ * - The username is the @handle in the URL.
+ * - A video's ID holds its upload time in its top 32 bits, in Unix seconds.
+ *
+ * A video's head has no caption, so it has no description.
  */
 internal class TikTokRules(
     private val textCleaner: TextCleaner,
-    private val imageUrlCleaner: ImageUrlCleaner
 ) : SiteRules {
     override fun test(url: HttpUrl): Boolean = isUrlOnDomains(url, DOMAINS)
 
     override fun author(page: Page): String? =
-        authorAndUsername(page).authorName
-            ?.let(textCleaner::author)
+        authorName(page)?.let(textCleaner::author)
 
     override fun title(page: Page): String? {
-        val (authorName, username) = authorAndUsername(page)
-        if (authorName == null) {
-            return null
-        }
+        val authorName = authorName(page) ?: return null
+        val username = page.urls.firstNotNullOfOrNull(::username)
 
-        val title = if (username != null) {
-            "$authorName (@$username) on TikTok"
-        } else {
-            authorName
-        }
-        return textCleaner.title(title)
-    }
-
-    override fun description(page: Page): String? =
-        video(page)?.string("desc")
-            ?.let(textCleaner::description)
-
-    override suspend fun image(page: Page): String? {
-        val video = video(page)
-        val candidates = listOf(
-            video?.at("video")?.string("originCover"),
-            video?.at("video")?.string("cover"),
-            user(page)?.string("avatarLarger"),
-        )
-
-        return candidates.firstNotNullOfOrNull { imageUrlCleaner.clean(it, page.url) }
+        return textCleaner.title(if (username != null) "$authorName (@$username) on TikTok" else authorName)
     }
 
     override fun publisher(page: Page): String = "TikTok"
 
     override fun date(page: Page): String? =
-        dateFromVideoId(page.url.toString()) ?: dateFromCreateTime(page)
+        page.urls.firstNotNullOfOrNull(::dateFromVideoId)
 
-    private fun authorAndUsername(page: Page): AuthorAndUsername {
-        val user = video(page)?.at("author") ?: user(page)
-        val nickname = user?.string("nickname")
-        if (!nickname.isNullOrEmpty()) {
-            return AuthorAndUsername(nickname, user.string("uniqueId")?.ifEmpty { null })
+    private fun authorName(page: Page): String? {
+        val title = page.tags.meta(MetaTags.OG_TITLE) ?: return null
+        val name = if (VIDEO_NAME_START in title) {
+            title.substringAfter(VIDEO_NAME_START)
+        } else {
+            title.substringBefore(" on TikTok")
+                .substringBefore(" (@")
+                .substringBefore(" | TikTok")
         }
 
-        val username = page.url.toString()
-            .split('@')
-            .getOrNull(1)
-            ?.substringBefore('/')
-            ?.ifEmpty { null }
-        return AuthorAndUsername(authorNameFromTitle(page), username)
+        return name.trim().ifEmpty { null }
     }
 
-    private fun authorNameFromTitle(page: Page): String? =
-        page.tags.meta(MetaTags.OG_TITLE)
-            ?.substringBefore(" on TikTok")
-            ?.substringBefore(" (@")
-            ?.substringBefore(" | TikTok")
-            ?.trim()
+    /** "temsbaby" in tiktok.com/@temsbaby/…. */
+    private fun username(url: HttpUrl): String? =
+        url.pathSegments.firstOrNull()
+            ?.takeIf { it.startsWith('@') }
+            ?.drop(1)
             ?.ifEmpty { null }
 
-    /** The video ID's top 32 bits are its upload time, in Unix seconds. */
-    private fun dateFromVideoId(url: String): String? {
-        val id = url.split("/video/")
-            .getOrNull(1)
-            ?.substringBefore('?')
-        if (id == null || !DIGITS.matches(id)) {
+    /** The upload time in tiktok.com/@name/video/ID. */
+    private fun dateFromVideoId(url: HttpUrl): String? {
+        val segments = url.pathSegments
+        val id = segments.getOrNull(segments.indexOf(VIDEO_PATH) + 1)
+        if (VIDEO_PATH !in segments || id == null || !DIGITS.matches(id)) {
             return null
         }
 
@@ -102,53 +74,11 @@ internal class TikTokRules(
         return isoStringOf(seconds.toLong() * 1000)
     }
 
-    private fun dateFromCreateTime(page: Page): String? {
-        val createTime = (video(page)?.get("createTime") ?: user(page)?.get("createTime"))
-            ?.let { it as? JsonPrimitive }
-            ?.content
-            ?.toDoubleOrNull()
-        if (createTime == null || createTime == 0.0) {
-            return null
-        }
-
-        return isoStringOf((createTime * 1000).toLong())
-    }
-
-    private fun video(page: Page): JsonObject? =
-        scope(page)?.at("webapp.video-detail")
-            ?.at("itemInfo")
-            ?.at("itemStruct")
-
-    private fun user(page: Page): JsonObject? =
-        scope(page)?.at("webapp.user-detail")
-            ?.at("userInfo")
-            ?.at("user")
-
-    private fun scope(page: Page): JsonObject? {
-        val content = page.tags.script(REHYDRATION_SCRIPT_ID) ?: return null
-
-        return try {
-            Json.parseToJsonElement(content).let { it as? JsonObject }
-                ?.at("__DEFAULT_SCOPE__")
-        } catch (_: IllegalArgumentException) {
-            null
-        }
-    }
-
-    private fun JsonObject.at(key: String): JsonObject? = this[key] as? JsonObject
-
-    private fun JsonObject.string(key: String): String? =
-        (this[key] as? JsonPrimitive)
-            ?.takeIf(JsonPrimitive::isString)
-            ?.content
-
-    private data class AuthorAndUsername(val authorName: String?, val username: String?)
-
     private companion object {
         val DOMAINS = listOf("tiktok.com")
 
-        const val REHYDRATION_SCRIPT_ID = "__UNIVERSAL_DATA_FOR_REHYDRATION__"
-
+        const val VIDEO_NAME_START = "TikTok · "
+        const val VIDEO_PATH = "video"
         val DIGITS = Regex("\\d+")
         const val MAX_SECONDS_BITS = 40
     }

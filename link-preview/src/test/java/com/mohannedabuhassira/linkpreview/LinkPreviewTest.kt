@@ -2,7 +2,9 @@ package com.mohannedabuhassira.linkpreview
 
 import com.mohannedabuhassira.linkpreview.testing.fakeWeb
 import com.mohannedabuhassira.linkpreview.testing.htmlPage
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
@@ -189,7 +191,7 @@ class LinkPreviewTest {
         )
 
         // when
-        val metadata = sut.scrape(POST)
+        val metadata = withContext(Dispatchers.Default) { sut.scrape(POST) }
 
         // then
         assertEquals(CDN_IMAGE, metadata.image)
