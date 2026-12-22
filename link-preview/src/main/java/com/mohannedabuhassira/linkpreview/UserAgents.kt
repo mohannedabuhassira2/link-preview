@@ -1,19 +1,17 @@
 package com.mohannedabuhassira.linkpreview
 
-/** User agents sites answer with their link-preview metadata, for [LinkPreview.scrape]. */
+/** User agents of the link-preview bots sites answer with their metadata, for [LinkPreview]. */
 public object UserAgents {
-    /** Used by WhatsApp and Signal. */
     public const val WHATSAPP: String = "WhatsApp/2"
 
     public const val SLACKBOT: String = "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)"
 
-    /** Facebook's link-preview crawler. Meta's sites serve their fullest metadata and images to it. */
-    public const val FACEBOOK_CRAWLER: String = "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)"
+    public const val FACEBOOK: String = "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)"
 
     /**
-     * The default: link-preview bots, tried in order. A browser user agent is left out on purpose:
-     * sites answer it with their generic app page (e.g. a title of just "Reddit"), and t.co with
-     * a meta-refresh page instead of a redirect.
+     * The default, tried in order: sites answer each bot differently, and the most complete answer
+     * wins. A browser user agent is left out on purpose: sites answer it with their generic app
+     * page (e.g. a title of just "Reddit"), and t.co with a meta-refresh page instead of a redirect.
      */
-    public val LINK_PREVIEW_BOTS: List<String> = listOf(WHATSAPP, SLACKBOT)
+    public val LINK_PREVIEW_BOTS: List<String> = listOf(WHATSAPP, SLACKBOT, FACEBOOK)
 }

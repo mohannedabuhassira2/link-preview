@@ -9,14 +9,14 @@ val linkPreview = LinkPreview(okHttpClient)
 val metadata = linkPreview.scrape("https://www.theverge.com/tech")
 ```
 
-Some sites serve their preview images only to crawlers. To load `metadata.image` for them, add
-`LinkPreviewImageInterceptor` to your image loader's `OkHttpClient`:
+Pages are fetched as link-preview bots (`UserAgents.LINK_PREVIEW_BOTS`), and the most complete answer
+wins. Add your own bot, or replace them:
 
 ```kotlin
-val imageClient = OkHttpClient.Builder()
-    .addInterceptor(LinkPreviewImageInterceptor())
-    .build()
+val linkPreview = LinkPreview(okHttpClient, userAgents = UserAgents.LINK_PREVIEW_BOTS + "MyBot/1.0")
 ```
+
+Every `metadata.image` loads as it is, in any image loader.
 
 ## How it got here
 
