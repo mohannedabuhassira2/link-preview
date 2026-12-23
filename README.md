@@ -9,14 +9,15 @@ val linkPreview = LinkPreview(okHttpClient)
 val metadata = linkPreview.scrape("https://www.theverge.com/tech")
 ```
 
-Pages are fetched as link-preview bots (`UserAgents.LINK_PREVIEW_BOTS`), and the most complete answer
-wins. Add your own bot, or replace them:
+Pages are fetched as link-preview bots and then a browser, in turn, and the most complete answer wins.
+Add your own user agents, tried after them when none got a complete page:
 
 ```kotlin
-val linkPreview = LinkPreview(okHttpClient, userAgents = UserAgents.LINK_PREVIEW_BOTS + "MyBot/1.0")
+val linkPreview = LinkPreview(okHttpClient, extraUserAgents = listOf("MyBot/1.0"))
 ```
 
-Every `metadata.image` loads as it is, in any image loader.
+`metadata.image` is the image the page gives that user agent. It isn't checked to load: let
+your image loader handle one that fails.
 
 ## How it got here
 

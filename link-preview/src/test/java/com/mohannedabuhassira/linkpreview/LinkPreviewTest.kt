@@ -7,8 +7,8 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import org.junit.jupiter.api.Test
+import java.util.Collections
 import kotlin.test.assertEquals
-import kotlin.test.assertIs
 import kotlin.test.assertNull
 
 class LinkPreviewTest {
@@ -22,34 +22,40 @@ class LinkPreviewTest {
     }
 
     @Test
-    fun `pages are fetched as the user agents it's given, in their order`() = runTest {
+    fun `pages are fetched as the default user agents, then the extra ones, in order`() = runTest {
         // given
-        val userAgents = mutableListOf<String?>()
+        val userAgents = Collections.synchronizedList(mutableListOf<String?>())
         val sut = LinkPreview(
             fakeWeb(
                 pages = mapOf(POST to postPage(title = "Robots")),
                 onRequest = { if (it.url.toString() == POST) userAgents += it.header("User-Agent") }
             ),
-            userAgents = listOf("MyBot/1.0") + UserAgents.LINK_PREVIEW_BOTS
+            extraUserAgents = listOf("MyBot/1.0"),
         )
 
         // when
-        sut.scrape(POST)
+        withContext(Dispatchers.Default) { sut.scrape(POST) }
 
         // then
-        assertEquals<List<String?>>(listOf("MyBot/1.0") + UserAgents.LINK_PREVIEW_BOTS, userAgents)
+        assertEquals<List<String?>>(UserAgents.DEFAULT + "MyBot/1.0", userAgents)
     }
 
     @Test
-    fun `no user agents can't fetch anything`() {
+    fun `a complete page means the other bots aren't asked`() = runTest {
         // given
-        val userAgents = emptyList<String>()
+        val userAgents = Collections.synchronizedList(mutableListOf<String?>())
+        val sut = LinkPreview(
+            fakeWeb(
+                pages = mapOf(POST to postPage(title = "Robots", description = "Full", image = "/a.jpg")),
+                onRequest = { if (it.url.toString() == POST) userAgents += it.header("User-Agent") }
+            )
+        )
 
         // when
-        val failure = runCatching { LinkPreview(fakeWeb(), userAgents) }.exceptionOrNull()
+        withContext(Dispatchers.Default) { sut.scrape(POST) }
 
         // then
-        assertIs<IllegalArgumentException>(failure)
+        assertEquals(listOf<String?>(UserAgents.DEFAULT.first()), userAgents)
     }
 
     @Test
@@ -57,17 +63,18 @@ class LinkPreviewTest {
         // given
         val sut = LinkPreview(
             botsGet(
-                UserAgents.WHATSAPP to postPage(title = "WhatsApp's", description = "Full", image = "/a.jpg"),
-                UserAgents.SLACKBOT to postPage(title = "Slackbot's"),
-                UserAgents.FACEBOOK to postPage(title = "Facebook's"),
-            )
+                FIRST_BOT to postPage(title = "First's", description = "Full", image = "/a.jpg"),
+                SECOND_BOT to postPage(title = "Second's"),
+                THIRD_BOT to postPage(title = "Third's"),
+            ),
+            BOTS,
         )
 
         // when
         val metadata = sut.scrape(POST)
 
         // then
-        assertEquals("WhatsApp's", metadata.title)
+        assertEquals("First's", metadata.title)
     }
 
     @Test
@@ -75,17 +82,18 @@ class LinkPreviewTest {
         // given
         val sut = LinkPreview(
             botsGet(
-                UserAgents.WHATSAPP to postPage(title = "WhatsApp's", image = "/a.jpg", description = ""),
-                UserAgents.SLACKBOT to postPage(title = "Slackbot's", image = "/a.jpg"),
-                UserAgents.FACEBOOK to postPage(title = "Facebook's", description = "Full", image = "/a.jpg"),
-            )
+                FIRST_BOT to postPage(title = "First's", image = "/a.jpg", description = ""),
+                SECOND_BOT to postPage(title = "Second's", image = "/a.jpg"),
+                THIRD_BOT to postPage(title = "Third's", description = "Full", image = "/a.jpg"),
+            ),
+            BOTS,
         )
 
         // when
         val metadata = sut.scrape(POST)
 
         // then
-        assertEquals("Facebook's", metadata.title)
+        assertEquals("Third's", metadata.title)
         assertEquals("Full", metadata.description)
     }
 
@@ -94,17 +102,18 @@ class LinkPreviewTest {
         // given
         val sut = LinkPreview(
             botsGet(
-                UserAgents.WHATSAPP to postPage(title = "WhatsApp's"),
-                UserAgents.SLACKBOT to postPage(title = "Slackbot's", description = "Some"),
-                UserAgents.FACEBOOK to postPage(title = "Facebook's", description = "Other"),
-            )
+                FIRST_BOT to postPage(title = "First's"),
+                SECOND_BOT to postPage(title = "Second's", description = "Some"),
+                THIRD_BOT to postPage(title = "Third's", description = "Other"),
+            ),
+            BOTS,
         )
 
         // when
         val metadata = sut.scrape(POST)
 
         // then
-        assertEquals("Slackbot's", metadata.title)
+        assertEquals("Second's", metadata.title)
     }
 
     @Test
@@ -124,7 +133,7 @@ class LinkPreviewTest {
             <script type="application/ld+json">{"publisher": {"name": "Example News"}}</script>
             """
         )
-        val sut = LinkPreview(fakeWeb(pages = mapOf(url to page), images = setOf("https://www.news.example.com/img/robot.jpg")))
+        val sut = LinkPreview(fakeWeb(pages = mapOf(url to page)))
 
         // when
         val metadata = sut.scrape(url)
@@ -178,89 +187,6 @@ class LinkPreviewTest {
         assertEquals(Metadata(url = "https://x.com/verge/status/957", title = "@verge on X", publisher = "X"), metadata)
     }
 
-    @Test
-    fun `an image that loads is kept without asking the other bots`() = runTest {
-        // given
-        val userAgents = mutableListOf<String?>()
-        val sut = LinkPreview(
-            fakeWeb(
-                pages = mapOf(POST to postWith(CDN_IMAGE)),
-                images = setOf(CDN_IMAGE),
-                onRequest = { if (it.url.toString() == POST) userAgents += it.header("User-Agent") }
-            )
-        )
-
-        // when
-        val metadata = withContext(Dispatchers.Default) { sut.scrape(POST) }
-
-        // then
-        assertEquals(CDN_IMAGE, metadata.image)
-        assertEquals(listOf<String?>(UserAgents.WHATSAPP), userAgents)
-    }
-
-    @Test
-    fun `an image that doesn't load for any client is swapped for the one another bot gets`() = runTest {
-        // given
-        val sut = LinkPreview(
-            fakeWeb(
-                images = setOf(CDN_IMAGE),
-                pageFor = { request ->
-                    when (request.url.toString()) {
-                        BOT_ONLY_IMAGE -> htmlPage("<title>Log in</title>")
-                        POST -> postWith(if (request.header("User-Agent") == UserAgents.WHATSAPP) BOT_ONLY_IMAGE else CDN_IMAGE)
-                        else -> null
-                    }
-                }
-            )
-        )
-
-        // when
-        val metadata = sut.scrape(POST)
-
-        // then
-        assertEquals(CDN_IMAGE, metadata.image)
-        assertEquals("Robots", metadata.title)
-    }
-
-    @Test
-    fun `an image that doesn't load is left out when no other bot gets one that does`() = runTest {
-        // given
-        val sut = LinkPreview(fakeWeb(pages = mapOf(POST to postWith(BOT_ONLY_IMAGE))))
-
-        // when
-        val metadata = sut.scrape(POST)
-
-        // then
-        assertNull(metadata.image)
-        assertEquals("Robots", metadata.title)
-    }
-
-    @Test
-    fun `pages the other bots already got are read for an image, not fetched again`() = runTest {
-        // given
-        val requests = mutableListOf<String?>()
-        val sut = LinkPreview(
-            fakeWeb(
-                images = setOf(CDN_IMAGE),
-                onRequest = { if (it.url.toString() == POST) requests += it.header("User-Agent") },
-                pageFor = { request ->
-                    when {
-                        request.url.toString() != POST -> null
-                        request.header("User-Agent") == UserAgents.WHATSAPP -> postPage(title = "Robots", image = BOT_ONLY_IMAGE)
-                        else -> postPage(title = "Robots", image = CDN_IMAGE)
-                    }
-                }
-            )
-        )
-
-        // when
-        val metadata = sut.scrape(POST)
-
-        // then
-        assertEquals(CDN_IMAGE, metadata.image)
-        assertEquals<List<String?>>(UserAgents.LINK_PREVIEW_BOTS, requests)
-    }
-
     private fun postPage(title: String, description: String? = null, image: String? = null): String = htmlPage(
         listOfNotNull(
             """<meta property="og:title" content="$title">""",
@@ -269,18 +195,11 @@ class LinkPreviewTest {
         ).joinToString("\n")
     )
 
-    private fun postWith(image: String): String = htmlPage(
-        """
-        <meta property="og:title" content="Robots">
-        <meta property="og:description" content="About robots">
-        <meta property="og:url" content="$POST">
-        <meta property="og:image" content="$image">
-        """
-    )
-
     private companion object {
         const val POST = "https://www.example.com/posts/robots"
-        const val BOT_ONLY_IMAGE = "https://images.example.com/bots/photo"
-        const val CDN_IMAGE = "https://cdn.example.com/photo.jpg"
+        const val FIRST_BOT = "FirstBot/1.0"
+        const val SECOND_BOT = "SecondBot/1.0"
+        const val THIRD_BOT = "ThirdBot/1.0"
+        val BOTS = listOf(FIRST_BOT, SECOND_BOT, THIRD_BOT)
     }
 }

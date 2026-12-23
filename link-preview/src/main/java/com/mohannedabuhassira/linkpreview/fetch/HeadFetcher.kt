@@ -1,11 +1,13 @@
 package com.mohannedabuhassira.linkpreview.fetch
 
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.mapNotNull
-import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
@@ -22,53 +24,51 @@ import kotlin.time.Duration.Companion.seconds
  * few KB.
  */
 internal class HeadFetcher(private val httpClient: OkHttpClient) {
-    /** A page's `<head>`, with the URL after redirects as its base URI, and who it was sent to. */
-    class Head(val document: Document, val userAgent: String)
-
     /**
-     * Every page that arrived, [best] first and the rest in [userAgents][fetch] order, and the user
-     * agents that were canceled before they answered.
-     */
-    class Heads(val best: Head, val others: List<Head>, val unanswered: List<String>)
-
-    /**
-     * The page's `<head>` as each user agent got it. Null when no user agent got an HTML page.
+     * The page's best `<head>` among the ones [userAgents] got, with the URL after redirects as its
+     * base URI. Null when none got an HTML page.
      *
-     * Each of [userAgents] starts [FALLBACK_DELAY] after the one before, as sites answer link-preview
-     * bots differently. The first page with a title, a description and an image is the best and
-     * cancels the rest; failing that, the page with the most of them, the earliest user agent's on a
-     * tie.
+     * Sites answer each user agent differently, so [userAgents] are tried in order, staggered like
+     * Happy Eyeballs (RFC 8305): the next one starts once the one before got a page without a title,
+     * a description and an image, got no page, or hasn't answered within [SLOW_ANSWER]. A slow one
+     * keeps going while the next one asks. The first page with all three is the best and cancels the
+     * rest; failing that, the page with the most of them, the earliest user agent's on a tie.
      */
-    suspend fun fetch(url: String, userAgents: List<String>): Heads? {
+    suspend fun fetch(url: String, userAgents: List<String>): Document? {
         val httpUrl = url.trim().toHttpUrlOrNull() ?: return null
-        val answered = mutableSetOf<Int>()
-        val arrived = mutableListOf<IndexedValue<Head>>()
+        val arrived = mutableListOf<IndexedValue<Document>>()
 
-        val complete = userAgents
-            .mapIndexed { index, userAgent ->
-                flow {
-                    delay(FALLBACK_DELAY * index)
-                    emit(IndexedValue(index, download(httpUrl, userAgent)))
-                }
-            }
-            .merge()
-            .onEach { (index, _) -> answered += index }
+        val complete = downloads(httpUrl, userAgents)
             .mapNotNull { (index, page) -> page?.let { IndexedValue(index, it) } }
             .onEach { arrived += it }
-            .firstOrNull { (_, page) -> page.document.previewFields() == PREVIEW_FIELDS }
+            .firstOrNull { (_, page) -> page.isComplete() }
             ?.value
 
-        val inOrder = arrived.sortedBy { it.index }.map { it.value }
-        val best = complete ?: inOrder.maxByOrNull { it.document.previewFields() } ?: return null
-
-        return Heads(
-            best = best,
-            others = inOrder - best,
-            unanswered = userAgents.filterIndexed { index, _ -> index !in answered },
-        )
+        return complete ?: arrived
+            .sortedBy { it.index }
+            .map { it.value }
+            .maxByOrNull { it.previewFields() }
     }
 
-    private suspend fun download(url: HttpUrl, userAgent: String): Head? {
+    /**
+     * Each user agent's page as it arrives, null when it got none. The next user agent starts once
+     * the one before answered without a complete page, or after [SLOW_ANSWER]; none start after a
+     * complete page.
+     */
+    private fun downloads(url: HttpUrl, userAgents: List<String>): Flow<IndexedValue<Document?>> =
+        channelFlow {
+            for ((index, userAgent) in userAgents.withIndex()) {
+                val page = async { download(url, userAgent) }
+                launch { send(IndexedValue(index, page.await())) }
+
+                withTimeoutOrNull(SLOW_ANSWER) { page.join() }
+                if (page.isCompleted && page.await()?.isComplete() == true) {
+                    break
+                }
+            }
+        }
+
+    private suspend fun download(url: HttpUrl, userAgent: String): Document? {
         val request = Request.Builder()
             .url(url)
             .header("User-Agent", userAgent)
@@ -79,7 +79,7 @@ internal class HeadFetcher(private val httpClient: OkHttpClient) {
         return try {
             httpClient.newCall(request).await().use { response ->
                 if (response.isSuccessful && response.isHtml()) {
-                    Head(parseHead(response), userAgent)
+                    parseHead(response)
                 } else {
                     null
                 }
@@ -102,6 +102,8 @@ internal class HeadFetcher(private val httpClient: OkHttpClient) {
         return type.type == "text" && type.subtype == "html"
     }
 
+    private fun Document.isComplete(): Boolean = previewFields() == PREVIEW_FIELDS
+
     /** How many of a title, a description and an image the page has. */
     private fun Document.previewFields(): Int =
         listOf(
@@ -117,7 +119,7 @@ internal class HeadFetcher(private val httpClient: OkHttpClient) {
         }
 
     private companion object {
-        val FALLBACK_DELAY = 1.seconds
+        val SLOW_ANSWER = 2.seconds
 
         const val PREVIEW_FIELDS = 3
         val TITLE_TAGS = listOf("og:title", "twitter:title")
