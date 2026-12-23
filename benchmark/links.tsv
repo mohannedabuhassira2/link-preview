@@ -1,0 +1,56 @@
+site	label	url
+YouTube	Video	https://www.youtube.com/watch?v=dQw4w9WgXcQ
+YouTube	Short Link	https://youtu.be/kJQP7kiw5Fk
+YouTube	Short	https://youtube.com/shorts/aa8pstmy-cE?si=lNFUckHDPyMVM2Jq
+YouTube	Playlist	https://www.youtube.com/playlist?list=PLlXXE_duxW6iazS44ARr08cfFTlwBgXDY
+YouTube	Channel	https://www.youtube.com/@NASA
+Facebook	Post	https://www.facebook.com/permalink.php?story_fbid=pfbid0nvHBJ8WvkBkdiJVAPNUMFciQ9eNxETqH1ma4oNZ46i4eV6MPA8WAUfwDWAEnYDMBl&id=485126555574082
+Facebook	Photo	https://www.facebook.com/photo/?fbid=177718774156870&set=a.177718754156872
+Facebook	Video	https://www.facebook.com/watch/?v=1244126239106719
+Facebook	Reel	https://www.facebook.com/reel/789201800256931
+Facebook	Share Link	https://www.facebook.com/share/p/18WdGREeG9/
+Instagram	Photo	https://www.instagram.com/p/DA0FKpwiJDB
+Instagram	Photo 2	https://www.instagram.com/p/DAu7PyGs2ka/
+Instagram	Reel	https://www.instagram.com/reel/ChmI6bpjHiK/
+Instagram	Reel (Post Link)	https://www.instagram.com/p/CzCXWyWqw6H/
+Instagram	Share Link	https://www.instagram.com/p/DBRDLjmx7kV/?utm_source=ig_web_copy_link&igsh=MzRlODBiNWFlZA==
+Reddit	Text	https://www.reddit.com/r/germany/s/ccUG8NtWPW
+Reddit	Image	https://www.reddit.com/r/ProgrammerHumor/s/zaXH8KpaXT
+Reddit	Multi Image	https://www.reddit.com/r/whatisit/s/52xSiSoGWY
+Reddit	Video	https://www.reddit.com/r/interestingasfuck/s/447PhTb4Hx
+Threads	Text	https://www.threads.com/share/HsSL49Ki9
+Threads	Image	https://www.threads.com/share/F5OaS6G_2
+Threads	Multi Image	https://www.threads.com/share/Is7t_pxJM
+Threads	Video	https://www.threads.com/share/FL4J7lmvO
+X (Twitter)	X Text	https://x.com/__adi18/status/2133902915517710842?s=20
+X (Twitter)	X Image	https://x.com/GaryWilliamsIT/status/2132923288041197660
+X (Twitter)	X Video	https://x.com/IffW/status/2132807990382100682
+X (Twitter)	X Quote Repost	https://x.com/Iorel_X/status/2044804713678258621
+X (Twitter)	X Profile	https://x.com/nasa
+TikTok	Video	https://www.tiktok.com/@temsbaby/video/7625065799304138005
+TikTok	Video (Query Params)	https://www.tiktok.com/@zaralarsson/video/7608366870659337494?lang=en
+TikTok	Old Video	https://www.tiktok.com/@scout2015/video/6718335390845095173
+TikTok	Brand Video	https://www.tiktok.com/@tiktok/video/7704834703446117662
+TikTok	Profile	https://www.tiktok.com/@nasa
+Bluesky	Text	https://bsky.app/profile/bsky.app/post/3n4xmoj7k2c26
+Bluesky	Link	https://bsky.app/profile/nasa.gov.web.brid.gy/post/3mvoz53a7vky2
+Bluesky	Profile	https://bsky.app/profile/bsky.app
+Spotify	Track	https://open.spotify.com/track/4PTG3Z6ehGkBFwjybzWkR8
+Spotify	Album	https://open.spotify.com/album/6eUW0wxWtzkFdaEFsTJto6
+Spotify	Artist	https://open.spotify.com/artist/06HL4z0CvFAxyc27GXpf02
+Spotify	Playlist	https://open.spotify.com/playlist/5xl6pngUNTpJkMEcgq70an
+Spotify	Podcast	https://open.spotify.com/show/5zBfJ3pLlAKyrlaFtXr074
+Spotify	Episode	https://open.spotify.com/episode/2zvyO9HgEfn2Y6U2x7CwkC
+Pinterest	Pin	https://www.pinterest.com/pin/pin-en-recipes-to-try--184225440998717193/
+Pinterest	Board	https://www.pinterest.com/skinnytaste/most-pinned-recipes/
+Pinterest	Profile	https://www.pinterest.com/pinterest/
+Other	GitHub Repo	https://github.com/saket/unfurl
+Other	Wikipedia	https://en.wikipedia.org/wiki/Open_Graph_protocol
+Other	News	https://www.bbc.com/news
+Other	LinkedIn	https://www.linkedin.com/company/google
+Other	Blocked (403)	https://stackoverflow.com/questions/11227809
+Other	Medium	https://medium.com/androiddevelopers
+Other	Amazon	https://www.amazon.com/dp/B09SWW583J
+Other	The Verge	https://www.theverge.com/tech
+Other	Android Developers	https://developer.android.com/develop/ui/compose
+Other	IMDb	https://www.imdb.com/title/tt0111161/

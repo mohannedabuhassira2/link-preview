@@ -18,3 +18,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "LinkPreview"
 include(":link-preview")
+include(":benchmark")
