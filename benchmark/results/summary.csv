@@ -1,3 +1,3 @@
 library,links,median ms,p90 ms,total s,median KB,total KB,requests,with title,with description,with image,image loads,all 3 fields
-link-preview,55,425,1392,38.1,17.0,1813.3,114,54,45,54,54,45
-unfurl,55,419,1375,37.7,15.0,1636.8,91,54,29,24,24,22
+link-preview,55,526,1534,41.6,15.7,1902.6,114,54,45,54,54,45
+unfurl,55,422,1417,38.5,14.8,1628.2,94,54,29,24,24,22
