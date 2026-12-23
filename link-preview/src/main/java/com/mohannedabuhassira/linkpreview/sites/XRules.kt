@@ -27,10 +27,13 @@ internal class XRules(
             ?.toAuthorName()
             ?.let(textCleaner::author)
 
+    /** The handle is og:title's, as typed by its owner, when it's the URL's in any case. */
     override fun title(page: Page): String? {
-        val username = profileUsername(page.url) ?: return null
+        val urlUsername = profileUsername(page.url) ?: return null
+        val ogTitle = page.tags.meta(MetaTags.OG_TITLE)
+        val username = ogTitle?.toHandle()?.takeIf { it.equals(urlUsername, ignoreCase = true) } ?: urlUsername
 
-        val authorName = page.tags.meta(MetaTags.OG_TITLE)?.toAuthorName()
+        val authorName = ogTitle?.toAuthorName()
         val title = if (authorName != null) {
             "$authorName (@$username) on X"
         } else {
@@ -90,6 +93,10 @@ internal class XRules(
 
         return username
     }
+
+    /** "NASA" in "NASA (@NASA) on X". */
+    private fun String.toHandle(): String? =
+        substringAfter(" (@", "").substringBefore(")").ifEmpty { null }
 
     private fun String.toAuthorName(): String? =
         substringBefore(" on X:")

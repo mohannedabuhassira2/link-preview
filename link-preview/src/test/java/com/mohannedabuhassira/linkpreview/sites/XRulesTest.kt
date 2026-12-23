@@ -67,7 +67,7 @@ class XRulesTest {
         val title = sut.title(page)
 
         // then
-        assertEquals("NASA (@nasa) on X", title)
+        assertEquals("NASA (@NASA) on X", title)
     }
 
     @Test
