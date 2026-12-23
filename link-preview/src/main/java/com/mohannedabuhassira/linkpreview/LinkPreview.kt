@@ -43,5 +43,5 @@ public class LinkPreview(
      * When no page can be fetched, only the rules that work from the URL alone give values. Never
      * throws, except to cancel.
      */
-    public suspend fun scrape(url: String): Metadata = cache.get(url) { scraper.scrape(url) }
+    public suspend fun scrape(url: String): Metadata = cache.getOrElse(url) { scraper.scrape(url) }
 }
