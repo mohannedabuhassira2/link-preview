@@ -26,7 +26,7 @@ class MetadataCacheTest {
     fun setUp() {
         scrape = mockk()
         coEvery { scrape() } returns ROBOTS
-        sut = MetadataCache(maxSize = 2, expireAfterAccess = 24.hours, timeSource = timeSource)
+        sut = MetadataCache(maxSize = 2, logger = mockk(relaxed = true), expireAfterAccess = 24.hours, timeSource = timeSource)
     }
 
     @Test

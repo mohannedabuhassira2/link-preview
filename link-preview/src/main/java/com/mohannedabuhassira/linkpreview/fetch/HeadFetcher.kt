@@ -1,5 +1,6 @@
 package com.mohannedabuhassira.linkpreview.fetch
 
+import com.mohannedabuhassira.linkpreview.LinkPreviewLogger
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
@@ -23,7 +24,10 @@ import kotlin.time.Duration.Companion.seconds
  * Downloads a page up to the end of its `<head>` and stops, so a page of hundreds of KB costs a
  * few KB.
  */
-internal class HeadFetcher(private val httpClient: OkHttpClient) {
+internal class HeadFetcher(
+    private val httpClient: OkHttpClient,
+    private val logger: LinkPreviewLogger = LinkPreviewLogger.DEFAULT,
+) {
     /**
      * The page's best `<head>` among the ones [userAgents] got, with the URL after redirects as its
      * base URI. Null when none got an HTML page.
@@ -62,7 +66,9 @@ internal class HeadFetcher(private val httpClient: OkHttpClient) {
                 launch { send(IndexedValue(index, page.await())) }
 
                 withTimeoutOrNull(SLOW_ANSWER) { page.join() }
-                if (page.isCompleted && page.await()?.isComplete() == true) {
+                if (!page.isCompleted) {
+                    logger.log("$url: no answer as $userAgent within $SLOW_ANSWER, asking the next user agent too", null)
+                } else if (page.await()?.isComplete() == true) {
                     break
                 }
             }
@@ -79,12 +85,17 @@ internal class HeadFetcher(private val httpClient: OkHttpClient) {
         return try {
             httpClient.newCall(request).await().use { response ->
                 if (response.isSuccessful && response.isHtml()) {
-                    parseHead(response)
+                    parseHead(response).also { page ->
+                        val fields = page.previewFields()
+                        logger.log("$url as $userAgent: HTTP ${response.code}, $fields of a title, a description and an image", null)
+                    }
                 } else {
+                    logger.log("$url as $userAgent: HTTP ${response.code}, ${response.body.contentType()}, no HTML page", null)
                     null
                 }
             }
-        } catch (_: IOException) {
+        } catch (e: IOException) {
+            logger.log("$url as $userAgent: the request failed", e)
             null
         }
     }

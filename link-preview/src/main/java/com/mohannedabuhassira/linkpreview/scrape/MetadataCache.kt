@@ -1,5 +1,6 @@
 package com.mohannedabuhassira.linkpreview.scrape
 
+import com.mohannedabuhassira.linkpreview.LinkPreviewLogger
 import com.mohannedabuhassira.linkpreview.Metadata
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -17,6 +18,7 @@ import kotlin.time.TimeSource
  */
 internal class MetadataCache(
     private val maxSize: Int,
+    private val logger: LinkPreviewLogger = LinkPreviewLogger.DEFAULT,
     private val expireAfterAccess: Duration = 24.hours,
     private val timeSource: TimeSource = TimeSource.Monotonic,
 ) {
@@ -35,8 +37,11 @@ internal class MetadataCache(
 
         while (true) {
             val running = synchronized(lock) {
-                cached(url)?.let { return it }
-                inFlight[url] ?: run {
+                cached(url)?.let {
+                    logger.log("$url: from the cache", null)
+                    return it
+                }
+                inFlight[url]?.also { logger.log("$url: waiting for the scrape already running", null) } ?: run {
                     inFlight[url] = CompletableDeferred()
                     null
                 }
@@ -47,7 +52,7 @@ internal class MetadataCache(
 
             try {
                 return running.await()
-            } catch (e: CancellationException) {
+            } catch (_: CancellationException) {
                 // The scrape we waited for was canceled with its caller: scrape again, unless this
                 // caller was canceled too.
                 currentCoroutineContext().ensureActive()

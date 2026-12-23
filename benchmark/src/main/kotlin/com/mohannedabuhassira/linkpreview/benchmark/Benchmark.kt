@@ -1,6 +1,7 @@
 package com.mohannedabuhassira.linkpreview.benchmark
 
 import com.mohannedabuhassira.linkpreview.LinkPreview
+import com.mohannedabuhassira.linkpreview.LinkPreviewLogger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -98,7 +99,7 @@ object LinkPreviewLibrary : Library {
     override val name = "link-preview"
 
     override suspend fun fetch(url: String, traffic: Traffic): Found {
-        val metadata = LinkPreview(client(traffic)).scrape(url)
+        val metadata = LinkPreview(client(traffic), logger = LinkPreviewLogger.NONE).scrape(url)
         return Found(metadata.title, metadata.description, metadata.image)
     }
 }

@@ -2,6 +2,8 @@ package com.mohannedabuhassira.linkpreview
 
 import com.mohannedabuhassira.linkpreview.testing.fakeWeb
 import com.mohannedabuhassira.linkpreview.testing.htmlPage
+import io.mockk.mockk
+import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
@@ -96,6 +98,37 @@ class LinkPreviewTest {
 
         // then
         assertEquals(listOf(POST, POST), fetches)
+    }
+
+    @Test
+    fun `each user agent's answer is logged`() = runTest {
+        // given
+        val logger = mockk<LinkPreviewLogger>(relaxed = true)
+        val sut = LinkPreview(
+            fakeWeb(pages = mapOf(POST to postPage(title = "Robots", description = "Full", image = "/a.jpg"))),
+            logger = logger,
+        )
+
+        // when
+        withContext(Dispatchers.Default) { sut.scrape(POST) }
+
+        // then
+        verify { logger.log("$POST as ${UserAgents.DEFAULT.first()}: HTTP 200, 3 of a title, a description and an image", null) }
+    }
+
+    @Test
+    fun `a page that isn't there is logged for each user agent`() = runTest {
+        // given
+        val logger = mockk<LinkPreviewLogger>(relaxed = true)
+        val sut = LinkPreview(fakeWeb(), logger = logger)
+
+        // when
+        withContext(Dispatchers.Default) { sut.scrape(POST) }
+
+        // then
+        UserAgents.DEFAULT.forEach { userAgent ->
+            verify { logger.log(match { it.startsWith("$POST as $userAgent: HTTP 404") }, null) }
+        }
     }
 
     @Test
