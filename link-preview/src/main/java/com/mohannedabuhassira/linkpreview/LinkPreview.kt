@@ -1,6 +1,7 @@
 package com.mohannedabuhassira.linkpreview
 
 import com.mohannedabuhassira.linkpreview.fetch.HeadFetcher
+import com.mohannedabuhassira.linkpreview.scrape.MetadataCache
 import com.mohannedabuhassira.linkpreview.scrape.MetadataExtractor
 import com.mohannedabuhassira.linkpreview.scrape.Scraper
 import okhttp3.OkHttpClient
@@ -17,11 +18,19 @@ import okhttp3.OkHttpClient
  *
  * @param httpClient used for every request; redirects are followed as it's configured to.
  * @param extraUserAgents tried after the default ones, when none of them got a complete page.
+ * @param cacheSize how many URLs' metadata is kept, each for a day after it was last used; 0 keeps
+ * none. Metadata without a title isn't kept, so a page that failed to load is tried again.
  */
 public class LinkPreview(
     httpClient: OkHttpClient,
     extraUserAgents: List<String> = emptyList(),
+    cacheSize: Int = 100,
 ) {
+    init {
+        require(cacheSize >= 0) { "The cache size can't be negative." }
+    }
+
+    private val cache = MetadataCache(cacheSize)
     private val scraper = Scraper(
         headFetcher = HeadFetcher(httpClient),
         extractor = MetadataExtractor(httpClient),
@@ -29,8 +38,9 @@ public class LinkPreview(
     )
 
     /**
-     * Fetches [url]'s `<head>` as the user agents and reads it. When no page can be fetched,
-     * only the rules that work from the URL alone give values. Never throws, except to cancel.
+     * Fetches [url]'s `<head>` as the user agents and reads it, or gives the metadata kept for it.
+     * When no page can be fetched, only the rules that work from the URL alone give values. Never
+     * throws, except to cancel.
      */
-    public suspend fun scrape(url: String): Metadata = scraper.scrape(url)
+    public suspend fun scrape(url: String): Metadata = cache.get(url) { scraper.scrape(url) }
 }

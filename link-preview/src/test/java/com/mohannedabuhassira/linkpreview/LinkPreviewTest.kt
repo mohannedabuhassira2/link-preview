@@ -59,6 +59,46 @@ class LinkPreviewTest {
     }
 
     @Test
+    fun `a scraped url isn't fetched again`() = runTest {
+        // given
+        val fetches = Collections.synchronizedList(mutableListOf<String>())
+        val sut = LinkPreview(
+            fakeWeb(
+                pages = mapOf(POST to postPage(title = "Robots", description = "Full", image = "/a.jpg")),
+                onRequest = { if (it.url.toString() == POST) fetches += POST }
+            )
+        )
+        withContext(Dispatchers.Default) { sut.scrape(POST) }
+
+        // when
+        val metadata = withContext(Dispatchers.Default) { sut.scrape(POST) }
+
+        // then
+        assertEquals("Robots", metadata.title)
+        assertEquals(listOf(POST), fetches)
+    }
+
+    @Test
+    fun `with a cache size of 0 every scrape fetches the page`() = runTest {
+        // given
+        val fetches = Collections.synchronizedList(mutableListOf<String>())
+        val sut = LinkPreview(
+            fakeWeb(
+                pages = mapOf(POST to postPage(title = "Robots", description = "Full", image = "/a.jpg")),
+                onRequest = { if (it.url.toString() == POST) fetches += POST }
+            ),
+            cacheSize = 0,
+        )
+        withContext(Dispatchers.Default) { sut.scrape(POST) }
+
+        // when
+        withContext(Dispatchers.Default) { sut.scrape(POST) }
+
+        // then
+        assertEquals(listOf(POST, POST), fetches)
+    }
+
+    @Test
     fun `the first bot to get a title, description and image wins`() = runTest {
         // given
         val sut = LinkPreview(
