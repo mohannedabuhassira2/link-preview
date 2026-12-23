@@ -5,9 +5,12 @@ publisher, date, logo and language) from the page's `<head>`, which it downloads
 Sites like X, YouTube, Reddit, Instagram, TikTok, Facebook, Bluesky, Spotify and Pinterest get rules of their own.
 
 ```kotlin
-val linkPreview = LinkPreview(okHttpClient)
+val linkPreview = LinkPreview()
 val metadata = linkPreview.scrape("https://www.theverge.com/tech")
 ```
+
+Pass your app's own `OkHttpClient` to share its connections, cache and interceptors:
+`LinkPreview(okHttpClient)`.
 
 Pages are fetched as link-preview bots and then a browser, in turn, and the most complete answer wins.
 Add your own user agents, tried after them when none got a complete page:

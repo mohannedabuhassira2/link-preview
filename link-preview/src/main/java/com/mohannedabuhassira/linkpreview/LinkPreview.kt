@@ -16,13 +16,14 @@ import okhttp3.OkHttpClient
  * differently: the first page with a title, a description and an image wins and the rest aren't
  * asked; else the one with the most of them. One that's slow to answer doesn't hold up the next.
  *
- * @param httpClient used for every request; redirects are followed as it's configured to.
+ * @param httpClient used for every request; redirects are followed as it's configured to. Pass
+ * the app's own client to share its connections; by default the library makes its own.
  * @param extraUserAgents tried after the default ones, when none of them got a complete page.
  * @param cacheSize how many URLs' metadata is kept, each for a day after it was last used; 0 keeps
  * none. Metadata without a title isn't kept, so a page that failed to load is tried again.
  */
 public class LinkPreview(
-    httpClient: OkHttpClient,
+    httpClient: OkHttpClient = OkHttpClient(),
     extraUserAgents: List<String> = emptyList(),
     cacheSize: Int = 100,
 ) {
