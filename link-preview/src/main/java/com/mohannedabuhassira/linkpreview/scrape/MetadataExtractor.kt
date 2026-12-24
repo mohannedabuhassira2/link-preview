@@ -17,7 +17,6 @@ import com.mohannedabuhassira.linkpreview.fields.TitleRules
 import com.mohannedabuhassira.linkpreview.fields.UrlRules
 import com.mohannedabuhassira.linkpreview.page.HtmlTags
 import com.mohannedabuhassira.linkpreview.page.Page
-import com.mohannedabuhassira.linkpreview.sites.BlueskyRules
 import com.mohannedabuhassira.linkpreview.sites.FacebookRules
 import com.mohannedabuhassira.linkpreview.sites.InstagramRules
 import com.mohannedabuhassira.linkpreview.sites.PinterestRules
@@ -59,7 +58,6 @@ internal class MetadataExtractor(httpClient: OkHttpClient) {
         InstagramRules(textCleaner, imageUrlCleaner),
         TikTokRules(textCleaner),
         FacebookRules(textCleaner),
-        BlueskyRules(textCleaner, dateCleaner, imageUrlCleaner),
         SpotifyRules(textCleaner),
         PinterestRules(imageUrlCleaner),
     )
