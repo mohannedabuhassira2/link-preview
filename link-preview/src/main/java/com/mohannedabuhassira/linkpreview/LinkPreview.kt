@@ -4,6 +4,8 @@ import com.mohannedabuhassira.linkpreview.fetch.HeadFetcher
 import com.mohannedabuhassira.linkpreview.scrape.MetadataCache
 import com.mohannedabuhassira.linkpreview.scrape.MetadataExtractor
 import com.mohannedabuhassira.linkpreview.scrape.Scraper
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 
 /**
@@ -45,7 +47,8 @@ public class LinkPreview(
     /**
      * Fetches [url]'s `<head>` as the user agents and reads it, or gives the metadata kept for it.
      * When no page can be fetched, only the rules that work from the URL alone give values. Never
-     * throws, except to cancel.
+     * throws, except to cancel. Safe to call from the main thread.
      */
-    public suspend fun scrape(url: String): Metadata = cache.getOrElse(url) { scraper.scrape(url) }
+    public suspend fun scrape(url: String): Metadata =
+        withContext(Dispatchers.IO) { cache.getOrElse(url) { scraper.scrape(url) } }
 }
