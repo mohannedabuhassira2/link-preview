@@ -10,7 +10,7 @@ internal class Scraper(
     private val headFetcher: HeadFetcher,
     private val extractor: MetadataExtractor,
     private val userAgents: List<String>,
-    private val logger: LinkPreviewLogger = LinkPreviewLogger.DEFAULT,
+    private val logger: LinkPreviewLogger = LinkPreviewLogger.PRINT,
 ) {
     suspend fun scrape(url: String): Metadata {
         val document = try {

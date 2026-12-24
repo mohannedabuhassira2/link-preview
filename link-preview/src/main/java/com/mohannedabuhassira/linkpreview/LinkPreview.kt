@@ -23,14 +23,14 @@ import okhttp3.OkHttpClient
  * @param extraUserAgents tried after the default ones, when none of them got a complete page.
  * @param cacheSize how many URLs' metadata is kept, each for a day after it was last used; 0 keeps
  * none. Metadata without a title isn't kept, so a page that failed to load is tried again.
- * @param logger receives what's done for each link. By default it's printed, which Android shows
- * in Logcat; pass [LinkPreviewLogger.NONE] to log nothing.
+ * @param logger receives what's done for each link. By default, nothing is printed, pass
+ * [LinkPreviewLogger.PRINT] to add logs from this library.
  */
 public class LinkPreview(
     httpClient: OkHttpClient = OkHttpClient(),
     extraUserAgents: List<String> = emptyList(),
     cacheSize: Int = 100,
-    logger: LinkPreviewLogger = LinkPreviewLogger.DEFAULT,
+    logger: LinkPreviewLogger = LinkPreviewLogger.NONE,
 ) {
     init {
         require(cacheSize >= 0) { "The cache size can't be negative." }

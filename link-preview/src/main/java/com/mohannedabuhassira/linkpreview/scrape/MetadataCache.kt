@@ -18,7 +18,7 @@ import kotlin.time.TimeSource
  */
 internal class MetadataCache(
     private val maxSize: Int,
-    private val logger: LinkPreviewLogger = LinkPreviewLogger.DEFAULT,
+    private val logger: LinkPreviewLogger = LinkPreviewLogger.PRINT,
     private val expireAfterAccess: Duration = 24.hours,
     private val timeSource: TimeSource = TimeSource.Monotonic,
 ) {

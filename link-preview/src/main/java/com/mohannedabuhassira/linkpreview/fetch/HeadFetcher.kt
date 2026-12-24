@@ -26,7 +26,7 @@ import kotlin.time.Duration.Companion.seconds
  */
 internal class HeadFetcher(
     private val httpClient: OkHttpClient,
-    private val logger: LinkPreviewLogger = LinkPreviewLogger.DEFAULT,
+    private val logger: LinkPreviewLogger = LinkPreviewLogger.PRINT,
 ) {
     /**
      * The page's best `<head>` among the ones [userAgents] got, with the URL after redirects as its

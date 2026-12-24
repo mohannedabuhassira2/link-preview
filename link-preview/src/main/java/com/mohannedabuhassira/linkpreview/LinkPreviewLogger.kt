@@ -10,7 +10,7 @@ public fun interface LinkPreviewLogger {
 
     public companion object {
         /** Prints each message, and its error's stack trace, to standard output. */
-        public val DEFAULT: LinkPreviewLogger = LinkPreviewLogger { message, error ->
+        public val PRINT: LinkPreviewLogger = LinkPreviewLogger { message, error ->
             println("LinkPreview: $message")
             error?.printStackTrace(System.out)
         }
