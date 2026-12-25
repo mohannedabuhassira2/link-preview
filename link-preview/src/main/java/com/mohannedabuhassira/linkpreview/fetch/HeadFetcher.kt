@@ -18,6 +18,7 @@ import org.jsoup.nodes.Document
 import org.jsoup.parser.Parser
 import org.jsoup.parser.StreamParser
 import java.io.IOException
+import java.io.UncheckedIOException
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -100,12 +101,22 @@ internal class HeadFetcher(
         }
     }
 
-    /** The stream is parsed as it's read, so reading stops once `<head>` is complete. */
+    /**
+     * The stream is parsed as it's read, so reading stops once `<head>` is complete. **This is what
+     * keeps the library's downloads small.**
+     *
+     * jsoup wraps a failed read in [UncheckedIOException]; it's unwrapped so it fails like any other
+     * request.
+     */
     private fun parseHead(response: Response): Document =
-        StreamParser(Parser.htmlParser()).use { parser ->
-            parser.parse(response.body.charStream().buffered(), response.request.url.toString())
-            parser.selectFirst("head")
-            parser.document()
+        try {
+            StreamParser(Parser.htmlParser()).use { parser ->
+                parser.parse(response.body.charStream().buffered(), response.request.url.toString())
+                parser.selectFirst("head")
+                parser.document()
+            }
+        } catch (e: UncheckedIOException) {
+            throw e.cause ?: IOException(e)
         }
 
     private fun Response.isHtml(): Boolean {

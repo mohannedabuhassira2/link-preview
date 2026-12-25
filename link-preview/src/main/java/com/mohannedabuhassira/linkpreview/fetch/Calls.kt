@@ -8,7 +8,10 @@ import java.io.IOException
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
-/** Runs the call without blocking a thread, and cancels it when the coroutine is canceled. */
+/**
+ * Runs the call without blocking a thread, and cancels it when the coroutine is canceled.
+ * This basically implements `Call.executeAsync()` without adding an extra dependency on it.
+ */
 internal suspend fun Call.await(): Response =
     suspendCancellableCoroutine { continuation ->
         continuation.invokeOnCancellation {
