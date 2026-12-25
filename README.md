@@ -41,7 +41,9 @@ the rest in plain Kotlin, and was renamed link-preview.
 [unfurl](https://github.com/saket/unfurl) by [Saket Narayan](https://github.com/saket) was the first
 engine behind BookmarkMe's link cards, and its approach to fetching lives on here: download a page
 only up to the end of its `<head>`, so a page of hundreds of KB costs a few KB, and read the
-preview from the tags found there.
+preview from the tags found there. Like unfurl, it streams the page through jsoup's `StreamParser`,
+accepts only `text/html` answers, and asks as several user agents in turn. Staggering them and
+keeping the most complete page are its own.
 
 ### metascraper
 
@@ -49,10 +51,20 @@ preview from the tags found there.
 Node.js library that gets metadata out of any web page, shapes how this library picks each value:
 
 - Every field has an ordered list of places to look (Open Graph, Twitter cards, JSON-LD, plain meta
-  tags and so on), and the first value that passes cleaning wins. Those orders and many of the
-  selectors follow metascraper's rules.
+  tags and so on), and the first value that passes cleaning wins. Those orders and selectors
+  follow metascraper's rules, minus the ones that read the page's body.
 - Sites that need special handling get their own rules, which run before the generic ones.
 - Junk is turned away early: tracking pixels, videos posing as images, blank or placeholder text.
+
+Where it differs on purpose:
+
+- A publisher guessed from the page's title is kept only when it names the page's domain, and
+  more separators count ("—", "·" and others, not just "-" and "|").
+- A page without a declared logo gets its touch icon or favicon, the biggest one it links to, with
+  no extra requests to check that it loads.
+- Quotes are kept as the page wrote them, with no smart quotes.
+- A date without an offset is read as UTC, and written or relative dates like "3 hours ago" aren't
+  read at all.
 
 It isn't a port of either. metascraper works on a whole page that's handed to it; link-preview
 fetches the page itself, reads only its `<head>`, and is written for Kotlin and OkHttp from the
