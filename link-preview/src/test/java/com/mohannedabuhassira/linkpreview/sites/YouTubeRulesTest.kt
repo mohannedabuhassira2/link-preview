@@ -1,6 +1,5 @@
 package com.mohannedabuhassira.linkpreview.sites
 
-import com.mohannedabuhassira.linkpreview.clean.date.DateCleaner
 import com.mohannedabuhassira.linkpreview.clean.text.TextCleaner
 import com.mohannedabuhassira.linkpreview.fetch.ping.ReachableUrl
 import com.mohannedabuhassira.linkpreview.testing.page
@@ -29,17 +28,13 @@ class YouTubeRulesTest {
     @MockK
     private lateinit var textCleaner: TextCleaner
 
-    @MockK
-    private lateinit var dateCleaner: DateCleaner
-
     private lateinit var sut: YouTubeRules
 
     @BeforeEach
     fun setUp() {
         MockKAnnotations.init(this)
         textCleaner.passValuesThrough()
-        dateCleaner.passValuesThrough()
-        sut = YouTubeRules(reachableUrl, videoIdParser, textCleaner, dateCleaner)
+        sut = YouTubeRules(reachableUrl, videoIdParser, textCleaner)
     }
 
     @Test

@@ -13,21 +13,14 @@ internal class RedditRules(
 ) : SiteRules {
     override fun test(url: HttpUrl): Boolean = isUrlOnDomains(url, DOMAINS)
 
-    override fun title(page: Page): String? {
-        val pageDocumentTitle = page.tags.documentTitle
-        return pageDocumentTitle?.let(textCleaner::title)
-    }
+    override fun title(page: Page): String? =
+        page.tags.documentTitle?.let(textCleaner::title)
 
-    override fun description(page: Page): String? {
-        val pageDescription = page.tags.meta(MetaTags.DESCRIPTION)
-        return pageDescription?.let(textCleaner::description)
-    }
+    override fun description(page: Page): String? =
+        page.tags.meta(MetaTags.DESCRIPTION)?.let(textCleaner::description)
 
-    override suspend fun image(page: Page): String? {
-        val pageHtmlTags = page.tags
-        val pageOgImage = pageHtmlTags.meta(MetaTags.OG_IMAGE)
-        return imageUrlCleaner.clean(pageOgImage, page.url)
-    }
+    override suspend fun image(page: Page): String? =
+        imageUrlCleaner.clean(page.tags.meta(MetaTags.OG_IMAGE), page.url)
 
     override fun publisher(page: Page): String = "Reddit"
 

@@ -27,8 +27,7 @@ internal class SpotifyRules(
     override val readsLang: Boolean = false
 
     override fun title(page: Page): String? =
-        page.tags.jsonLd(JsonLdPaths.NAME)
-            ?.let(textCleaner::title)
+        page.tags.jsonLd(JsonLdPaths.NAME)?.let(textCleaner::title)
 
     override fun author(page: Page): String? {
         val tags = page.tags
@@ -58,18 +57,15 @@ internal class SpotifyRules(
 
     override fun publisher(page: Page): String = "Spotify"
 
-    /** An episode's or show's description after its "Listen to … on Spotify. ". */
     private fun summary(page: Page): String? = when (kindOf(page)) {
         Kind.EPISODE, Kind.SHOW -> page.tags.meta(MetaTags.DESCRIPTION)?.let(::afterListenOnSpotify)
         else -> null
     }
 
-    /** The text after "… on Spotify. ", or null when [text] doesn't have it. */
     private fun afterListenOnSpotify(text: String): String? =
         text.substringAfter(LISTEN_ON_SPOTIFY, missingDelimiterValue = "")
             .ifEmpty { null }
 
-    /** The kind from the URL's first segment, after a locale such as "intl-de". */
     private fun kindOf(page: Page): Kind? {
         val segment = page.url.pathSegments
             .filter(String::isNotEmpty)

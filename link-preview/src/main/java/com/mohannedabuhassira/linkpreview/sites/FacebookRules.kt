@@ -40,10 +40,11 @@ internal class FacebookRules(
             { ogTitle?.let(::nameAfterCaption) },
             { page.tags.documentTitle?.removeSuffix(DOCUMENT_TITLE_SUFFIX)?.let(::nameAfterCaption) },
             { ogTitle?.takeUnless(COUNTS::containsMatchIn) },
-        ) { textCleaner.author(it) }
+        ) {
+            textCleaner.author(it)
+        }
     }
 
-    /** "name" in "counts | caption | name"; the caption may hold " | " itself. */
     private fun nameAfterCounts(title: String): String? {
         val parts = title.split(PART_SEPARATOR)
         if (parts.size < 3 || !COUNTS.containsMatchIn(parts.first())) {
@@ -53,7 +54,6 @@ internal class FacebookRules(
         return parts.last()
     }
 
-    /** "name" in "caption... - name". */
     private fun nameAfterCaption(title: String): String? =
         CAPTION_THEN_NAME.matchEntire(title)?.groupValues?.get(1)
 

@@ -19,7 +19,7 @@ import java.math.BigInteger
  * A video's head has no caption, so it has no description.
  */
 internal class TikTokRules(
-    private val textCleaner: TextCleaner,
+    private val textCleaner: TextCleaner
 ) : SiteRules {
     override fun test(url: HttpUrl): Boolean = isUrlOnDomains(url, DOMAINS)
 
@@ -51,14 +51,12 @@ internal class TikTokRules(
         return name.trim().ifEmpty { null }
     }
 
-    /** "temsbaby" in tiktok.com/@temsbaby/…. */
     private fun username(url: HttpUrl): String? =
         url.pathSegments.firstOrNull()
             ?.takeIf { it.startsWith('@') }
             ?.drop(1)
             ?.ifEmpty { null }
 
-    /** The upload time in tiktok.com/@name/video/ID. */
     private fun dateFromVideoId(url: HttpUrl): String? {
         val segments = url.pathSegments
         val id = segments.getOrNull(segments.indexOf(VIDEO_PATH) + 1)

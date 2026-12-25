@@ -1,27 +1,18 @@
 package com.mohannedabuhassira.linkpreview.sites
 
-import com.mohannedabuhassira.linkpreview.clean.date.DateCleaner
 import com.mohannedabuhassira.linkpreview.clean.text.TextCleaner
 import com.mohannedabuhassira.linkpreview.fetch.await
 import com.mohannedabuhassira.linkpreview.fetch.ping.ReachableUrl
-import com.mohannedabuhassira.linkpreview.fields.firstOf
 import com.mohannedabuhassira.linkpreview.page.Page
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import okhttp3.HttpUrl
 
-/**
- * Rules for YouTube links.
- *
- * `author` and `date` read microdata YouTube writes in a `<div>` right after its meta tags. That
- * `<div>` ends the parsed head, so it's just past where `HeadFetcher` stops reading and they find
- * nothing.
- */
+/** Rules for YouTube links. */
 internal class YouTubeRules(
     private val reachableUrl: ReachableUrl,
     private val videoIdParser: YouTubeVideoIdParser,
-    private val textCleaner: TextCleaner,
-    private val dateCleaner: DateCleaner
+    private val textCleaner: TextCleaner
 ) : SiteRules {
     override fun test(url: HttpUrl): Boolean = isUrlOnDomains(url, DOMAINS)
 
@@ -44,25 +35,16 @@ internal class YouTubeRules(
         }
         val urls = resolutions.map { resolution -> "https://img.youtube.com/vi/$id/$resolution" }
 
-        return locate(urls) { url -> reachableUrl.isReachable(url) }
+        return firstReachable(urls)
     }
 
-    private suspend fun <T> locate(items: List<T>, test: suspend (T) -> Boolean): T? = coroutineScope {
-        val checks = items.map { item -> async { test(item) } }
+    /** The first of [urls] that loads. They're all checked at once, and the rest are canceled. */
+    private suspend fun firstReachable(urls: List<String>): String? = coroutineScope {
+        val checks = urls.map { url -> async { reachableUrl.isReachable(url) } }
         val index = checks.indexOfFirst { it.await() }
         checks.forEach { it.cancel() }
-        items.getOrNull(index)
+        urls.getOrNull(index)
     }
-
-    override fun author(page: Page): String? =
-        firstOf(
-            { page.tags.firstText(USER_INFO) },
-            { page.tags.attr(AUTHOR_NAME, CONTENT) },
-        ) { textCleaner.author(it) }
-
-    override fun date(page: Page): String? =
-        page.tags.attr(UPLOAD_DATE, CONTENT)
-            ?.let(dateCleaner::date)
 
     override fun publisher(page: Page): String = "YouTube"
 
@@ -75,11 +57,6 @@ internal class YouTubeRules(
             "youtube.googleapis.com", "i.ytimg.com",
         )
         val TITLE_SUFFIX = Regex("(?:^|\\s+)- YouTube\\z")
-
-        const val USER_INFO = "[class*=user-info]"
-        const val AUTHOR_NAME = "[itemprop=author] [itemprop=name]"
-        const val UPLOAD_DATE = "[itemprop=uploadDate]"
-        const val CONTENT = "content"
 
         val THUMBNAIL_RESOLUTIONS = listOf(
             "maxresdefault.jpg", "sddefault.jpg", "hqdefault.jpg", "mqdefault.jpg", "default.jpg",

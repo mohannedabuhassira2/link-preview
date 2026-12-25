@@ -1,6 +1,5 @@
 package com.mohannedabuhassira.linkpreview.sites
 
-import com.mohannedabuhassira.linkpreview.clean.date.DateCleaner
 import com.mohannedabuhassira.linkpreview.clean.text.TextCleaner
 import com.mohannedabuhassira.linkpreview.clean.url.ImageUrlCleaner
 import com.mohannedabuhassira.linkpreview.clean.url.UrlCleaner
@@ -20,9 +19,6 @@ class XRulesTest {
     private lateinit var textCleaner: TextCleaner
 
     @MockK
-    private lateinit var dateCleaner: DateCleaner
-
-    @MockK
     private lateinit var urlCleaner: UrlCleaner
 
     @MockK
@@ -34,10 +30,9 @@ class XRulesTest {
     fun setUp() {
         MockKAnnotations.init(this)
         textCleaner.passValuesThrough()
-        dateCleaner.passValuesThrough()
         urlCleaner.passValuesThrough()
         imageUrlCleaner.passValuesThrough()
-        sut = XRules(textCleaner, dateCleaner, urlCleaner, imageUrlCleaner)
+        sut = XRules(textCleaner, urlCleaner, imageUrlCleaner)
     }
 
     private val profilePage = page("https://x.com/nasa") {

@@ -1,6 +1,5 @@
 package com.mohannedabuhassira.linkpreview.sites
 
-import com.mohannedabuhassira.linkpreview.clean.date.DateCleaner
 import com.mohannedabuhassira.linkpreview.clean.text.TextCleaner
 import com.mohannedabuhassira.linkpreview.clean.url.ImageUrlCleaner
 import com.mohannedabuhassira.linkpreview.clean.url.UrlCleaner
@@ -13,7 +12,6 @@ import okhttp3.HttpUrl
 /** Rules for X links. Links in a post's text are kept as written. */
 internal class XRules(
     private val textCleaner: TextCleaner,
-    private val dateCleaner: DateCleaner,
     private val urlCleaner: UrlCleaner,
     private val imageUrlCleaner: ImageUrlCleaner
 ) : SiteRules {
@@ -27,7 +25,6 @@ internal class XRules(
             ?.toAuthorName()
             ?.let(textCleaner::author)
 
-    /** The handle is og:title's, as typed by its owner, when it's the URL's in any case. */
     override fun title(page: Page): String? {
         val urlUsername = profileUsername(page.url) ?: return null
         val ogTitle = page.tags.meta(MetaTags.OG_TITLE)
@@ -52,28 +49,8 @@ internal class XRules(
 
     override suspend fun image(page: Page): String? {
         val tags = page.tags
-        val image = tags.jsonLd(JsonLdPaths.MAIN_ENTITY_IMAGE)
-            ?: tags.attr(VIDEO, POSTER)
-            ?: tags.attr(POST_PHOTO, SRC)
-            ?: tags.attr(LINK_CARD_IMAGE, SRC)
-            ?: tags.meta(MetaTags.OG_IMAGE)
+        val image = tags.jsonLd(JsonLdPaths.MAIN_ENTITY_IMAGE) ?: tags.meta(MetaTags.OG_IMAGE)
         return imageUrlCleaner.clean(image?.toLargeProfileImage(), page.url)
-    }
-
-    override fun date(page: Page): String? {
-        val parts = page.url.encodedPathSegments
-        val username = parts[0].lowercase()
-        val isStatus = parts.getOrNull(1) == STATUS
-
-        val date = if (isStatus) {
-            val statusId = parts.getOrNull(2)
-            page.tags.attr("a[href*=\"/status/$statusId\"] time", DATETIME)
-                ?: page.tags.attr(ARTICLE_TIME, DATETIME)
-                ?: page.tags.attr(TIME, DATETIME)
-        } else {
-            page.tags.attrs("a[href*=\"/$username/status/\"] time", DATETIME).maxOrNull()
-        }
-        return date?.let(dateCleaner::date)
     }
 
     override fun publisher(page: Page): String = "X"
@@ -94,9 +71,10 @@ internal class XRules(
         return username
     }
 
-    /** "NASA" in "NASA (@NASA) on X". */
     private fun String.toHandle(): String? =
-        substringAfter(" (@", "").substringBefore(")").ifEmpty { null }
+        substringAfter(" (@", "")
+            .substringBefore(")")
+            .ifEmpty { null }
 
     private fun String.toAuthorName(): String? =
         substringBefore(" on X:")
@@ -149,17 +127,6 @@ internal class XRules(
 
         /** Links in a post's text: "http(s)://…" and "www.…" up to the next space. */
         val URL_REGEX = Regex("""(?:https?://|www\.)\S+""", RegexOption.IGNORE_CASE)
-
-        const val VIDEO = "video"
-        const val POSTER = "poster"
-        const val POST_PHOTO = "[data-testid=tweetPhoto] img"
-        const val LINK_CARD_IMAGE = "[data-testid=card.layoutLarge.media] img"
-        const val SRC = "src"
-
-        const val STATUS = "status"
-        const val ARTICLE_TIME = "article time"
-        const val TIME = "time"
-        const val DATETIME = "datetime"
 
         const val SMALL_AVATAR_SUFFIX = "_200x200.jpg"
         const val LARGE_AVATAR_SUFFIX = "_400x400.jpg"

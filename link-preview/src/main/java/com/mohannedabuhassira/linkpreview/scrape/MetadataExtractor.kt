@@ -19,7 +19,6 @@ import com.mohannedabuhassira.linkpreview.page.HtmlTags
 import com.mohannedabuhassira.linkpreview.page.Page
 import com.mohannedabuhassira.linkpreview.sites.FacebookRules
 import com.mohannedabuhassira.linkpreview.sites.InstagramRules
-import com.mohannedabuhassira.linkpreview.sites.PinterestRules
 import com.mohannedabuhassira.linkpreview.sites.RedditRules
 import com.mohannedabuhassira.linkpreview.sites.SiteRules
 import com.mohannedabuhassira.linkpreview.sites.SpotifyRules
@@ -52,14 +51,13 @@ internal class MetadataExtractor(httpClient: OkHttpClient) {
     private val langRules = LangRules(textCleaner)
 
     private val sites: List<SiteRules> = listOf(
-        XRules(textCleaner, dateCleaner, urlCleaner, imageUrlCleaner),
+        XRules(textCleaner, urlCleaner, imageUrlCleaner),
         RedditRules(textCleaner, imageUrlCleaner),
-        YouTubeRules(ReachableUrl(httpClient), YouTubeVideoIdParser(), textCleaner, dateCleaner),
+        YouTubeRules(ReachableUrl(httpClient), YouTubeVideoIdParser(), textCleaner),
         InstagramRules(textCleaner, imageUrlCleaner),
         TikTokRules(textCleaner),
         FacebookRules(textCleaner),
         SpotifyRules(textCleaner),
-        PinterestRules(imageUrlCleaner),
     )
 
     /** Reads [head], the `<head>` of the page at [url], or only the URL when it's null. */

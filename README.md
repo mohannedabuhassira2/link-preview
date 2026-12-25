@@ -2,7 +2,7 @@
 
 A lightweight Kotlin library that reads a link's metadata (title, description, image, author,
 publisher, date, logo and language) from the page's `<head>`, which it downloads and nothing more.
-Sites like X, YouTube, Reddit, Instagram, TikTok, Facebook, Spotify and Pinterest get rules of their own.
+Sites like X, YouTube, Reddit, Instagram, TikTok, Facebook and Spotify get rules of their own.
 
 ```kotlin
 val linkPreview = LinkPreview()
@@ -62,6 +62,8 @@ Where it differs on purpose:
   more separators count ("—", "·" and others, not just "-" and "|").
 - A page without a declared logo gets its touch icon or favicon, the biggest one it links to, with
   no extra requests to check that it loads.
+- Site rules that read the page's body are left out too, and Spotify is read from its page rather
+  than from an extra request to its embed page.
 - Quotes are kept as the page wrote them, with no smart quotes.
 - A date without an offset is read as UTC, and written or relative dates like "3 hours ago" aren't
   read at all.
