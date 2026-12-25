@@ -17,19 +17,20 @@ To benchmark other links, edit links.tsv: a site, a label and a URL per line, se
 
 ## How it measures
 
-- Sites are benchmarked at the same time, and each site's links one after another, so no site gets
-  a burst of requests.
+- Each host's links are benchmarked one after another, so no site gets a burst of requests, and
+  up to 8 hosts at the same time, so timings stay fair.
 - Each library runs on each link in turns, the order swapping every run, and each run gets a new
   OkHttp client, so neither reuses the other's connections or cache. A warm-up fetch runs first.
 - **ms**: from the call to its result, the median of the runs.
-- **requests**: every HTTP request the library made, redirects and image checks included.
 - **KB**: bytes received, response headers and bodies as sent over the network (compressed),
   the median of the runs.
+- **requests** (summary only): every HTTP request the library made, redirects and image checks
+  included.
 - **title, description, image**: what the first run found.
-- **image loads**: whether that image loads for an ordinary client, as an app's image loader
-  asks for it with its own user agent: a GET for its first byte that answers with an image. This check isn't timed or
-  counted.
-- **fields**: how many of title, description and a loading image were found, out of 3.
+- **missing**: the fields it didn't find. An image counts only if it loads for an ordinary client,
+  as an app's image loader asks for it with its own user agent: a GET for its first byte that
+  answers with an image. This check isn't timed or counted.
+- **complete** (summary only): links with nothing missing.
 
 Both libraries run as they're set up by default.
 
