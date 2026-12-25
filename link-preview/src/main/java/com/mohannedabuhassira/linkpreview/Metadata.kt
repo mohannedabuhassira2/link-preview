@@ -10,12 +10,15 @@ public data class Metadata(
      * the URL as given when the page couldn't be fetched.
      */
     public val url: String,
+    /** The page's title, e.g. its og:title or `<title>`. */
     public val title: String? = null,
+    /** A short summary of the page, e.g. its og:description. */
     public val description: String? = null,
     /** An absolute image URL. */
     public val image: String? = null,
     /** The site's name, e.g. "The Verge" or "YouTube". */
     public val publisher: String? = null,
+    /** Who wrote or posted it, e.g. "Jane Doe"; several authors are joined, as in "Jane Doe and John Roe". */
     public val author: String? = null,
     /** An ISO 8601 date, e.g. "2026-12-08T00:00:00.000Z". */
     public val date: String? = null,

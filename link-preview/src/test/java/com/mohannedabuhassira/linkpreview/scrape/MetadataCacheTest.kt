@@ -105,6 +105,24 @@ class MetadataCacheTest {
     }
 
     @Test
+    fun `a size of 0 keeps nothing and shares no scrape`() = runTest {
+        // given
+        val page = CompletableDeferred<Metadata>()
+        coEvery { scrape() } coAnswers { page.await() }
+        val sut = MetadataCache(maxSize = 0, logger = mockk(relaxed = true))
+        val calls = List(2) { async { sut.getOrScrape(URL, scrape) } }
+        runCurrent()
+
+        // when
+        page.complete(ROBOTS)
+        calls.awaitAll()
+        sut.getOrScrape(URL, scrape)
+
+        // then
+        coVerify(exactly = 3) { scrape() }
+    }
+
+    @Test
     fun `a call waiting on a canceled scrape scrapes again`() = runTest {
         // given
         val firstPage = CompletableDeferred<Metadata>()

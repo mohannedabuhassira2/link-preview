@@ -5,13 +5,17 @@ package com.mohannedabuhassira.linkpreview
  * others; to add your own, pass any custom agents that may include any agents defined in this file.
  */
 public object UserAgents {
+    /** Slack's link-preview bot. */
     public const val SLACKBOT: String = "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)"
 
+    /** WhatsApp's link-preview bot. */
     public const val WHATSAPP: String = "WhatsApp/2"
 
+    /** Chrome on an Android phone. */
     public const val CHROME_MOBILE: String =
         "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36"
 
+    /** This library's own name, as a plain HTTP client. */
     public const val LINK_PREVIEW: String = "LinkPreview/1.0"
 
     /**
