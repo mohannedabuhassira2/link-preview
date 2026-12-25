@@ -12,11 +12,11 @@ val metadata = linkPreview.scrape("https://www.theverge.com/tech")
 Pass your app's own `OkHttpClient` to share its connections, cache and interceptors:
 `LinkPreview(okHttpClient)`.
 
-Pages are fetched as link-preview bots and then a browser, in turn, and the most complete answer wins.
-Add your own user agents, tried after them when none got a complete page:
+Pages are fetched as link-preview bots and then a browser, in turn, and the most complete answer
+wins. These are `UserAgents.DEFAULT`. Add your own after them:
 
 ```kotlin
-val linkPreview = LinkPreview(okHttpClient, extraUserAgents = listOf("MyBot/1.0"))
+val linkPreview = LinkPreview(okHttpClient, userAgents = UserAgents.DEFAULT + "MyBot/1.0")
 ```
 
 `metadata.image` is the image the page gives that user agent. It isn't checked to load: let

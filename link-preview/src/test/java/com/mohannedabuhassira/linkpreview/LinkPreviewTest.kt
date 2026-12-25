@@ -1,6 +1,5 @@
 package com.mohannedabuhassira.linkpreview
 
-import com.mohannedabuhassira.linkpreview.fetch.head.UserAgents
 import com.mohannedabuhassira.linkpreview.testing.fakeWeb
 import com.mohannedabuhassira.linkpreview.testing.htmlPage
 import io.mockk.mockk
@@ -25,7 +24,7 @@ class LinkPreviewTest {
     }
 
     @Test
-    fun `pages are fetched as the default user agents, then the extra ones, in order`() = runTest {
+    fun `pages are fetched as the given user agents, in order`() = runTest {
         // given
         val userAgents = Collections.synchronizedList(mutableListOf<String?>())
         val sut = LinkPreview(
@@ -33,7 +32,7 @@ class LinkPreviewTest {
                 pages = mapOf(POST to postPage(title = "Robots")),
                 onRequest = { if (it.url.toString() == POST) userAgents += it.header("User-Agent") }
             ),
-            extraUserAgents = listOf("MyBot/1.0"),
+            userAgents = UserAgents.DEFAULT + "MyBot/1.0",
         )
 
         // when

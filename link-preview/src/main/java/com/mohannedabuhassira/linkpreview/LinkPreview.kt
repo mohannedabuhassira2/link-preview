@@ -2,7 +2,6 @@ package com.mohannedabuhassira.linkpreview
 
 import com.mohannedabuhassira.linkpreview.fetch.head.HeadFetcher
 import com.mohannedabuhassira.linkpreview.fetch.head.UserAgentFetchRace
-import com.mohannedabuhassira.linkpreview.fetch.head.UserAgents
 import com.mohannedabuhassira.linkpreview.scrape.MetadataCache
 import com.mohannedabuhassira.linkpreview.scrape.MetadataExtractor
 import kotlinx.coroutines.Dispatchers
@@ -21,7 +20,8 @@ import okhttp3.OkHttpClient
  *
  * @param httpClient used for every request; redirects are followed as it's configured to. Pass
  * the app's own client to share its connections; by default the library makes its own.
- * @param extraUserAgents tried after the default ones, when none of them got a complete page.
+ * @param userAgents asked as, in order; [UserAgents.DEFAULT] when not given. To add your own, pass
+ * `UserAgents.DEFAULT + "MyBot/1.0"`: leaving the defaults out can make previews less complete.
  * @param cacheSize how many URLs' metadata is kept, each for a day after it was last used; 0 keeps
  * none. Metadata without a title isn't kept, so a page that failed to load is tried again.
  * @param logger receives what's done for each link. By default, nothing is printed, pass
@@ -29,7 +29,7 @@ import okhttp3.OkHttpClient
  */
 public class LinkPreview(
     httpClient: OkHttpClient = OkHttpClient(),
-    extraUserAgents: List<String> = emptyList(),
+    userAgents: List<String> = UserAgents.DEFAULT,
     cacheSize: Int = 100,
     logger: LinkPreviewLogger = LinkPreviewLogger.NONE,
 ) {
@@ -40,7 +40,7 @@ public class LinkPreview(
     private val cache = MetadataCache(cacheSize, logger)
     private val fetchRace = UserAgentFetchRace(
         headFetcher = HeadFetcher(httpClient, logger),
-        userAgents = UserAgents.DEFAULT + extraUserAgents,
+        userAgents = userAgents,
         logger = logger,
     )
     private val extractor = MetadataExtractor(httpClient)
@@ -50,6 +50,9 @@ public class LinkPreview(
      * When no page can be fetched, only the rules that work from the URL alone give values. Never
      * throws, except to cancel. Safe to call from the main thread.
      */
-    public suspend fun scrape(url: String): Metadata =
-        withContext(Dispatchers.IO) { cache.getOrElse(url) { extractor.extract(url, fetchRace.fetch(url)) } }
+    public suspend fun scrape(url: String): Metadata = withContext(Dispatchers.IO) {
+        cache.getOrElse(url) {
+            extractor.extract(url, fetchRace.fetch(url))
+        }
+    }
 }
