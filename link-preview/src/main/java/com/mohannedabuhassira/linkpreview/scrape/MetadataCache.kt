@@ -42,7 +42,7 @@ internal class MetadataCache(
 
     private val inFlight = mutableMapOf<String, CompletableDeferred<Metadata>>()
 
-    suspend fun getOrElse(url: String, scrape: suspend () -> Metadata): Metadata {
+    suspend fun getOrScrape(url: String, scrape: suspend () -> Metadata): Metadata {
         if (maxSize == 0) {
             return scrape()
         }

@@ -34,10 +34,10 @@ class MetadataCacheTest {
     @Test
     fun `a url is scraped once, then its metadata is kept`() = runTest {
         // given
-        sut.getOrElse(URL, scrape)
+        sut.getOrScrape(URL, scrape)
 
         // when
-        val metadata = sut.getOrElse(URL, scrape)
+        val metadata = sut.getOrScrape(URL, scrape)
 
         // then
         assertEquals(ROBOTS, metadata)
@@ -48,10 +48,10 @@ class MetadataCacheTest {
     fun `metadata without a title isn't kept, so the url is scraped again`() = runTest {
         // given
         coEvery { scrape() } returns Metadata(url = URL)
-        sut.getOrElse(URL, scrape)
+        sut.getOrScrape(URL, scrape)
 
         // when
-        sut.getOrElse(URL, scrape)
+        sut.getOrScrape(URL, scrape)
 
         // then
         coVerify(exactly = 2) { scrape() }
@@ -60,14 +60,14 @@ class MetadataCacheTest {
     @Test
     fun `the least recently used url is dropped once the cache is full`() = runTest {
         // given
-        sut.getOrElse(URL, scrape)
-        sut.getOrElse(OTHER_URL, scrape)
-        sut.getOrElse(URL, scrape)
-        sut.getOrElse(THIRD_URL, scrape)
+        sut.getOrScrape(URL, scrape)
+        sut.getOrScrape(OTHER_URL, scrape)
+        sut.getOrScrape(URL, scrape)
+        sut.getOrScrape(THIRD_URL, scrape)
 
         // when
-        sut.getOrElse(URL, scrape)
-        sut.getOrElse(OTHER_URL, scrape)
+        sut.getOrScrape(URL, scrape)
+        sut.getOrScrape(OTHER_URL, scrape)
 
         // then
         coVerify(exactly = 4) { scrape() }
@@ -76,13 +76,13 @@ class MetadataCacheTest {
     @Test
     fun `metadata unused for a day is scraped again`() = runTest {
         // given
-        sut.getOrElse(URL, scrape)
+        sut.getOrScrape(URL, scrape)
         timeSource += 23.hours
-        sut.getOrElse(URL, scrape)
+        sut.getOrScrape(URL, scrape)
         timeSource += 24.hours
 
         // when
-        sut.getOrElse(URL, scrape)
+        sut.getOrScrape(URL, scrape)
 
         // then
         coVerify(exactly = 2) { scrape() }
@@ -93,7 +93,7 @@ class MetadataCacheTest {
         // given
         val page = CompletableDeferred<Metadata>()
         coEvery { scrape() } coAnswers { page.await() }
-        val calls = List(3) { async { sut.getOrElse(URL, scrape) } }
+        val calls = List(3) { async { sut.getOrScrape(URL, scrape) } }
         runCurrent()
 
         // when
@@ -109,9 +109,9 @@ class MetadataCacheTest {
         // given
         val firstPage = CompletableDeferred<Metadata>()
         coEvery { scrape() } coAnswers { firstPage.await() } coAndThen { ROBOTS }
-        val first = async { sut.getOrElse(URL, scrape) }
+        val first = async { sut.getOrScrape(URL, scrape) }
         runCurrent()
-        val waiting = async { sut.getOrElse(URL, scrape) }
+        val waiting = async { sut.getOrScrape(URL, scrape) }
         runCurrent()
 
         // when

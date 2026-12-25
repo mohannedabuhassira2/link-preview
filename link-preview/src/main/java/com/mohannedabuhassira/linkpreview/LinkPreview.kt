@@ -51,7 +51,7 @@ public class LinkPreview(
      * throws, except to cancel. Safe to call from the main thread.
      */
     public suspend fun scrape(url: String): Metadata = withContext(Dispatchers.IO) {
-        cache.getOrElse(url) {
+        cache.getOrScrape(url) {
             extractor.extract(url, fetchRace.fetch(url))
         }
     }
