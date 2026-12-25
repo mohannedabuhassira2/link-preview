@@ -104,14 +104,14 @@ class TikTokRulesTest {
     }
 
     @Test
-    fun `the publisher is TikTok`() {
+    fun `the site name is TikTok`() {
         // given
         val page = page("https://www.tiktok.com/@nasa")
 
         // when
-        val publisher = sut.publisher(page)
+        val siteName = sut.siteName(page)
 
         // then
-        assertEquals("TikTok", publisher)
+        assertEquals("TikTok", siteName)
     }
 }

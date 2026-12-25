@@ -24,14 +24,14 @@ internal class FacebookRules(
     override fun test(url: HttpUrl): Boolean = isUrlOnDomains(url, DOMAINS)
 
     /** Facebook's og:locale is the viewer's language, not the post's. */
-    override val readsLang: Boolean = false
+    override val readsLanguage: Boolean = false
 
     override fun author(page: Page): String? = posterName(page)
 
     override fun title(page: Page): String? =
         posterName(page)?.let { name -> textCleaner.title("$name on Facebook") }
 
-    override fun publisher(page: Page): String = "Facebook"
+    override fun siteName(page: Page): String = "Facebook"
 
     private fun posterName(page: Page): String? {
         val ogTitle = page.tags.meta(MetaTags.OG_TITLE)

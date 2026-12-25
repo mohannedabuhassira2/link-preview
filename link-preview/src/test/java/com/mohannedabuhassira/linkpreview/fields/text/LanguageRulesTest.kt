@@ -10,17 +10,17 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 
-class LangRulesTest {
+class LanguageRulesTest {
     @MockK
     private lateinit var textCleaner: TextCleaner
 
-    private lateinit var sut: LangRules
+    private lateinit var sut: LanguageRules
 
     @BeforeEach
     fun setUp() {
         MockKAnnotations.init(this)
         textCleaner.passValuesThrough()
-        sut = LangRules(textCleaner)
+        sut = LanguageRules(textCleaner)
     }
 
     @Test
@@ -32,10 +32,10 @@ class LangRulesTest {
         }
 
         // when
-        val lang = sut.lang(page)
+        val language = sut.language(page)
 
         // then
-        assertEquals("en_US", lang)
+        assertEquals("en_US", language)
     }
 
     @Test
@@ -47,22 +47,22 @@ class LangRulesTest {
         )
 
         // when
-        val langs = pages.map { (_, page) -> sut.lang(page) }
+        val languages = pages.map { (_, page) -> sut.language(page) }
 
         // then
-        assertEquals(pages.map { (expected, _) -> expected }, langs)
+        assertEquals(pages.map { (expected, _) -> expected }, languages)
     }
 
     @Test
     fun `a language the cleaner doesn't know hands over to the next one`() {
         // given
-        every { textCleaner.lang("xx_XX") } returns null
+        every { textCleaner.language("xx_XX") } returns null
         val page = page(lang = "fr") { property("og:locale", "xx_XX") }
 
         // when
-        val lang = sut.lang(page)
+        val language = sut.language(page)
 
         // then
-        assertEquals("fr", lang)
+        assertEquals("fr", language)
     }
 }

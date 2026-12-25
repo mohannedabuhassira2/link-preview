@@ -100,7 +100,7 @@ object LinkPreviewLibrary : Library {
 
     override suspend fun fetch(url: String, traffic: Traffic): Found {
         val metadata = LinkPreview(client(traffic), logger = LinkPreviewLogger.NONE).scrape(url)
-        return Found(metadata.title, metadata.description, metadata.image)
+        return Found(metadata.title, metadata.description, metadata.imageUrl)
     }
 }
 

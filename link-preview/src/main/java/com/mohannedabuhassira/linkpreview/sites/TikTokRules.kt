@@ -33,7 +33,7 @@ internal class TikTokRules(
         return textCleaner.title(if (username != null) "$authorName (@$username) on TikTok" else authorName)
     }
 
-    override fun publisher(page: Page): String = "TikTok"
+    override fun siteName(page: Page): String = "TikTok"
 
     override fun date(page: Page): String? =
         page.urls.firstNotNullOfOrNull(::dateFromVideoId)

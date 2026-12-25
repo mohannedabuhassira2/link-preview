@@ -16,9 +16,9 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 internal fun TextCleaner.passValuesThrough() {
     every { title(any()) } answers { firstArg() }
     every { description(any()) } answers { firstArg() }
-    every { publisher(any()) } answers { firstArg() }
+    every { siteName(any()) } answers { firstArg() }
     every { author(any()) } answers { firstArg() }
-    every { lang(any()) } answers { firstArg() }
+    every { language(any()) } answers { firstArg() }
 }
 
 internal fun DateCleaner.passValuesThrough() {

@@ -79,7 +79,7 @@ class YouTubeRulesTest {
         val page = page("https://www.youtube.com/watch?v=hQncT4Hswhw")
 
         // when
-        val image = sut.image(page)
+        val image = sut.imageUrl(page)
 
         // then
         assertEquals("https://img.youtube.com/vi/hQncT4Hswhw/sddefault.jpg", image)
@@ -96,7 +96,7 @@ class YouTubeRulesTest {
         val page = page("https://www.youtube.com/shorts/UE6J-XG6I4M")
 
         // when
-        val image = sut.image(page)
+        val image = sut.imageUrl(page)
 
         // then
         assertEquals("https://img.youtube.com/vi/UE6J-XG6I4M/oar2.jpg", image)
@@ -109,7 +109,7 @@ class YouTubeRulesTest {
         val page = page("https://www.youtube.com/watch?v=hQncT4Hswhw")
 
         // when
-        val image = sut.image(page)
+        val image = sut.imageUrl(page)
 
         // then
         assertNull(image)
@@ -122,7 +122,7 @@ class YouTubeRulesTest {
         val page = page("https://www.youtube.com/@HALIDONMUSIC")
 
         // when
-        val image = sut.image(page)
+        val image = sut.imageUrl(page)
 
         // then
         assertNull(image)

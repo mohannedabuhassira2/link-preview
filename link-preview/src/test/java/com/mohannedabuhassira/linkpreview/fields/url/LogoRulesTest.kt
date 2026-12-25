@@ -29,7 +29,7 @@ class LogoRulesTest {
         val page = page { property("og:logo", "/logo.png") }
 
         // when
-        val logo = sut.logo(page)
+        val logo = sut.logoUrl(page)
 
         // then
         assertEquals("/logo.png", logo)
@@ -43,7 +43,7 @@ class LogoRulesTest {
         }
 
         // when
-        val logo = sut.logo(page)
+        val logo = sut.logoUrl(page)
 
         // then
         assertEquals("https://cdn.example.com/l.png", logo)
@@ -57,7 +57,7 @@ class LogoRulesTest {
         }
 
         // when
-        val logo = sut.logo(page)
+        val logo = sut.logoUrl(page)
 
         // then
         assertNull(logo)
@@ -76,7 +76,7 @@ class LogoRulesTest {
         )
 
         // when
-        val logos = pages.map { (_, page) -> sut.logo(page) }
+        val logos = pages.map { (_, page) -> sut.logoUrl(page) }
 
         // then
         assertEquals(pages.map { (expected, _) -> expected }, logos)
@@ -91,7 +91,7 @@ class LogoRulesTest {
         }
 
         // when
-        val logo = sut.logo(page)
+        val logo = sut.logoUrl(page)
 
         // then
         assertEquals("/logo.png", logo)
@@ -105,7 +105,7 @@ class LogoRulesTest {
         }
 
         // when
-        val logo = sut.logo(page)
+        val logo = sut.logoUrl(page)
 
         // then
         assertEquals("https://cdn.example.com/l.png", logo)
@@ -121,7 +121,7 @@ class LogoRulesTest {
         }
 
         // when
-        val logo = sut.logo(page)
+        val logo = sut.logoUrl(page)
 
         // then
         assertEquals("/favicon-192.png", logo)

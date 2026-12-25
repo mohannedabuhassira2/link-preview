@@ -89,7 +89,7 @@ class InstagramRulesTest {
     }
 
     @Test
-    fun `a profile has no author, as its og title isn't "name on Instagram"`() {
+    fun `a profile has no author, as its og title isn't 'name on Instagram'`() {
         // given
         val page = page("https://www.instagram.com/nasa/") {
             property("og:title", "NASA (@nasa) • Instagram profile")
@@ -155,7 +155,7 @@ class InstagramRulesTest {
         val page = postPage
 
         // when
-        val logo = sut.logo(page)
+        val logo = sut.logoUrl(page)
 
         // then
         assertEquals("/touch-180.png", logo)

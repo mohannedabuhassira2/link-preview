@@ -24,7 +24,7 @@ internal class SpotifyRules(
     override fun test(url: HttpUrl): Boolean = isUrlOnDomains(url, DOMAINS)
 
     /** Spotify's page language is the viewer's, not the music's. */
-    override val readsLang: Boolean = false
+    override val readsLanguage: Boolean = false
 
     override fun title(page: Page): String? =
         page.tags.jsonLd(JsonLdPaths.NAME)?.let(textCleaner::title)
@@ -55,7 +55,7 @@ internal class SpotifyRules(
         return textCleaner.description(Parser.unescapeEntities(description, false))
     }
 
-    override fun publisher(page: Page): String = "Spotify"
+    override fun siteName(page: Page): String = "Spotify"
 
     private fun summary(page: Page): String? = when (kindOf(page)) {
         Kind.EPISODE, Kind.SHOW -> page.tags.meta(MetaTags.DESCRIPTION)?.let(::afterListenOnSpotify)

@@ -17,7 +17,7 @@ import kotlinx.serialization.json.JsonPrimitive
 internal class LogoRules(
     private val imageUrlCleaner: ImageUrlCleaner
 ) {
-    fun logo(page: Page): String? =
+    fun logoUrl(page: Page): String? =
         declaredLogo(page) ?: squareJsonLdLogo(page) ?: icon(page)
 
     private fun declaredLogo(page: Page): String? =

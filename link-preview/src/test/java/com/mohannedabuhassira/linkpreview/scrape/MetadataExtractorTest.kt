@@ -40,10 +40,10 @@ class MetadataExtractorTest {
         val other = head(PAGE_URL, lang = "en") { title("Story") }
 
         // when
-        val langs = listOf(sut.extract(SPOTIFY_TRACK, spotify).lang, sut.extract(PAGE_URL, other).lang)
+        val languages = listOf(sut.extract(SPOTIFY_TRACK, spotify).language, sut.extract(PAGE_URL, other).language)
 
         // then
-        assertEquals(listOf(null, "en"), langs)
+        assertEquals(listOf(null, "en"), languages)
     }
 
     @Test

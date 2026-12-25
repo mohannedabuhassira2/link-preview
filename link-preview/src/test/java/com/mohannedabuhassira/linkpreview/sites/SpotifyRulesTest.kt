@@ -231,15 +231,15 @@ class SpotifyRulesTest {
     }
 
     @Test
-    fun `the publisher is spotify and the page's language is ignored`() {
+    fun `the site name is spotify and the page's language is ignored`() {
         // given
         val page = page("https://open.spotify.com/track/abc")
 
         // when
-        val publisher = sut.publisher(page)
+        val siteName = sut.siteName(page)
 
         // then
-        assertEquals("Spotify", publisher)
-        assertFalse(sut.readsLang)
+        assertEquals("Spotify", siteName)
+        assertFalse(sut.readsLanguage)
     }
 }

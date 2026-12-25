@@ -16,7 +16,7 @@ internal class TextCleaner {
             .replace(TRAILING_DOTS, ELLIPSIS)
             .takeUnless { text -> text.all { it in DOTS } }
 
-    fun publisher(value: String): String? =
+    fun siteName(value: String): String? =
         condenseWhitespace(value)
             .ifEmpty { null }
 
@@ -34,7 +34,7 @@ internal class TextCleaner {
      * A two-letter ISO 639 code from [Locale], read from a code like "en", "en-US" or "en_US";
      * three-letter codes are mapped to theirs. Anything else, like "English", is rejected.
      */
-    fun lang(value: String): String? {
+    fun language(value: String): String? {
         val code = condenseWhitespace(value)
             .lowercase()
             .substringBefore('-')

@@ -95,7 +95,7 @@ class XRulesTest {
         val page = profilePage
 
         // when
-        val image = sut.image(page)
+        val image = sut.imageUrl(page)
 
         // then
         assertEquals("https://pbs.twimg.com/profile_images/1/a_400x400.jpg", image)

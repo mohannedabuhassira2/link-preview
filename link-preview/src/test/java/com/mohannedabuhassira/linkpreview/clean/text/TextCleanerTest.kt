@@ -37,7 +37,7 @@ class TextCleanerTest {
             listOf(
                 sut.title(blank),
                 sut.description(blank),
-                sut.publisher(blank),
+                sut.siteName(blank),
                 sut.author(blank),
             )
         }
@@ -143,7 +143,7 @@ class TextCleanerTest {
         )
 
         // when
-        val langs = expected.keys.associateWith(sut::lang)
+        val langs = expected.keys.associateWith(sut::language)
 
         // then
         assertEquals(expected, langs)
@@ -155,7 +155,7 @@ class TextCleanerTest {
         val values = listOf("xx_XX", "zzz", "", "English", "Chinese", "e")
 
         // when
-        val langs = values.associateWith(sut::lang)
+        val langs = values.associateWith(sut::language)
 
         // then
         assertEquals(values.associateWith { null }, langs)

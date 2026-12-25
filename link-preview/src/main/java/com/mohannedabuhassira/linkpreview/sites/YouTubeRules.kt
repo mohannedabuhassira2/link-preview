@@ -25,7 +25,7 @@ internal class YouTubeRules(
      * For a Shorts link, the portrait thumbnail ([SHORTS_THUMBNAIL]) is tried first, as the others
      * are 16:9 frames cropped from a 9:16 video.
      */
-    override suspend fun image(page: Page): String? {
+    override suspend fun imageUrl(page: Page): String? {
         val id = videoIdParser.parse(page.url.toString()) ?: return null
 
         val resolutions = if (page.urls.any(::isShortsUrl)) {
@@ -46,7 +46,7 @@ internal class YouTubeRules(
         urls.getOrNull(index)
     }
 
-    override fun publisher(page: Page): String = "YouTube"
+    override fun siteName(page: Page): String = "YouTube"
 
     private fun isShortsUrl(url: HttpUrl): Boolean =
         test(url) && url.pathSegments.firstOrNull() == SHORTS_PATH

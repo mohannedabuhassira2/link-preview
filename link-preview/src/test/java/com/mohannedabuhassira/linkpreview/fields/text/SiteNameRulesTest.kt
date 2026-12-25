@@ -10,17 +10,17 @@ import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
-class PublisherRulesTest {
+class SiteNameRulesTest {
     @MockK
     private lateinit var textCleaner: TextCleaner
 
-    private lateinit var sut: PublisherRules
+    private lateinit var sut: SiteNameRules
 
     @BeforeEach
     fun setUp() {
         MockKAnnotations.init(this)
         textCleaner.passValuesThrough()
-        sut = PublisherRules(textCleaner)
+        sut = SiteNameRules(textCleaner)
     }
 
     @Test
@@ -33,10 +33,10 @@ class PublisherRulesTest {
         }
 
         // when
-        val publisher = sut.publisher(page)
+        val siteName = sut.siteName(page)
 
         // then
-        assertEquals("BBC News", publisher)
+        assertEquals("BBC News", siteName)
     }
 
     @Test
@@ -45,10 +45,10 @@ class PublisherRulesTest {
         val page = page { property("og:site_name", "The Verge") }
 
         // when
-        val publisher = sut.publisher(page)
+        val siteName = sut.siteName(page)
 
         // then
-        assertEquals("The Verge", publisher)
+        assertEquals("The Verge", siteName)
     }
 
     @Test
@@ -57,10 +57,10 @@ class PublisherRulesTest {
         val page = page { title("Big story | World - Example News") }
 
         // when
-        val publisher = sut.publisher(page)
+        val siteName = sut.siteName(page)
 
         // then
-        assertEquals("Example News", publisher)
+        assertEquals("Example News", siteName)
     }
 
     @Test
@@ -69,10 +69,10 @@ class PublisherRulesTest {
         val titles = listOf("Big story — Example", "Big story – Example", "Repo · Example", "Story • Example")
 
         // when
-        val publishers = titles.map { title -> sut.publisher(page { title(title) }) }
+        val siteNames = titles.map { title -> sut.siteName(page { title(title) }) }
 
         // then
-        assertEquals(List(titles.size) { "Example" }, publishers)
+        assertEquals(List(titles.size) { "Example" }, siteNames)
     }
 
     @Test
@@ -81,22 +81,22 @@ class PublisherRulesTest {
         val page = page { title("Wi-Fi tips") }
 
         // when
-        val publisher = sut.publisher(page)
+        val siteName = sut.siteName(page)
 
         // then
-        assertNull(publisher)
+        assertNull(siteName)
     }
 
     @Test
-    fun `a title without a separator gives no publisher`() {
+    fun `a title without a separator gives no site name`() {
         // given
         val page = page { title("Big story") }
 
         // when
-        val publisher = sut.publisher(page)
+        val siteName = sut.siteName(page)
 
         // then
-        assertNull(publisher)
+        assertNull(siteName)
     }
 
     @Test
@@ -107,22 +107,22 @@ class PublisherRulesTest {
         }
 
         // when
-        val publisher = sut.publisher(page)
+        val siteName = sut.siteName(page)
 
         // then
-        assertEquals("The New York Times", publisher)
+        assertEquals("The New York Times", siteName)
     }
 
     @Test
-    fun `a guessed name that doesn't name the site gives no publisher`() {
+    fun `a guessed name that doesn't name the site gives no site name`() {
         // given
         val page = page(url = "https://www.example.com/post") { title("Big story | Read more") }
 
         // when
-        val publisher = sut.publisher(page)
+        val siteName = sut.siteName(page)
 
         // then
-        assertNull(publisher)
+        assertNull(siteName)
     }
 
     @Test
@@ -135,7 +135,7 @@ class PublisherRulesTest {
         )
 
         // when
-        val publishers = titles.mapValues { (url, title) -> sut.publisher(page(url = url) { title(title) }) }
+        val siteNames = titles.mapValues { (url, title) -> sut.siteName(page(url = url) { title(title) }) }
 
         // then
         assertEquals(
@@ -144,7 +144,7 @@ class PublisherRulesTest {
                 "https://developer.android.com/guide" to "Android Developers",
                 "https://news.example.co.uk/post" to "Example",
             ),
-            publishers
+            siteNames
         )
     }
 
@@ -154,10 +154,10 @@ class PublisherRulesTest {
         val titles = listOf("Post | X", "Post | Excellent")
 
         // when
-        val publishers = titles.map { sut.publisher(page(url = "https://x.com/user/status/1") { title(it) }) }
+        val siteNames = titles.map { sut.siteName(page(url = "https://x.com/user/status/1") { title(it) }) }
 
         // then
-        assertEquals(listOf("X", null), publishers)
+        assertEquals(listOf("X", null), siteNames)
     }
 
     @Test
@@ -166,9 +166,9 @@ class PublisherRulesTest {
         val page = page(url = "http://192.168.1.10/post") { title("Big story | Home Server") }
 
         // when
-        val publisher = sut.publisher(page)
+        val siteName = sut.siteName(page)
 
         // then
-        assertEquals("Home Server", publisher)
+        assertEquals("Home Server", siteName)
     }
 }

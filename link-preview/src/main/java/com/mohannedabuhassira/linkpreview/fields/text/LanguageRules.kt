@@ -6,17 +6,17 @@ import com.mohannedabuhassira.linkpreview.page.MetaTags
 import com.mohannedabuhassira.linkpreview.page.Page
 
 /** The page's language, from the first place that has one. */
-internal class LangRules(
+internal class LanguageRules(
     private val textCleaner: TextCleaner
 ) {
-    fun lang(page: Page): String? {
+    fun language(page: Page): String? {
         val tags = page.tags
         return firstOf(
             { tags.meta(MetaTags.OG_LOCALE) },
             { tags.attr(ITEMPROP_IN_LANGUAGE, CONTENT) },
             { tags.attr(HTML, LANG) },
         ) {
-            textCleaner.lang(it)
+            textCleaner.language(it)
         }
     }
 

@@ -54,7 +54,7 @@ internal class InstagramRules(
         return isoStringOf("$year-${twoDigits(month)}-${twoDigits(day.toInt())}T00:00:00Z")
     }
 
-    override fun logo(page: Page): String? =
+    override fun logoUrl(page: Page): String? =
         imageUrlCleaner.clean(page.tags.link(LinkRels.APPLE_TOUCH_ICON, sizes = "180x180"), page.url)
 
     private fun quotedAfterCounts(description: String): String? =

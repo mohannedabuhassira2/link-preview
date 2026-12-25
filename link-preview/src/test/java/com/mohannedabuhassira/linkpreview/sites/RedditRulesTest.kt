@@ -66,7 +66,7 @@ class RedditRulesTest {
         val page = postPage
 
         // when
-        val image = sut.image(page)
+        val image = sut.imageUrl(page)
 
         // then
         assertEquals("https://preview.redd.it/found.jpg", image)

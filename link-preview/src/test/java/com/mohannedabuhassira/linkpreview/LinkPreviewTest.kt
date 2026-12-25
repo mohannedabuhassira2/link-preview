@@ -234,11 +234,11 @@ class LinkPreviewTest {
             Metadata(
                 url = url,
                 title = "Robots are here",
-                image = "https://www.news.example.com/img/robot.jpg",
+                imageUrl = "https://www.news.example.com/img/robot.jpg",
                 author = "Jane Doe",
-                publisher = "Example News",
+                siteName = "Example News",
                 date = "2026-12-01T08:00:00.000Z",
-                lang = "en",
+                language = "en",
             ),
             metadata
         )
@@ -262,8 +262,8 @@ class LinkPreviewTest {
 
         // then
         assertEquals("Jane Doe on Facebook", metadata.title)
-        assertEquals("Facebook", metadata.publisher)
-        assertNull(metadata.lang)
+        assertEquals("Facebook", metadata.siteName)
+        assertNull(metadata.language)
     }
 
     @Test
@@ -275,7 +275,7 @@ class LinkPreviewTest {
         val metadata = sut.scrape("https://x.com/verge/status/957")
 
         // then
-        assertEquals(Metadata(url = "https://x.com/verge/status/957", title = "@verge on X", publisher = "X"), metadata)
+        assertEquals(Metadata(url = "https://x.com/verge/status/957", title = "@verge on X", siteName = "X"), metadata)
     }
 
     private fun postPage(title: String, description: String? = null, image: String? = null): String = htmlPage(

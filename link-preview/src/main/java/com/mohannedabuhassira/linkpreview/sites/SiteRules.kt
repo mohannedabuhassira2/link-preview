@@ -14,14 +14,14 @@ internal interface SiteRules {
     fun url(page: Page): String? = null
     fun title(page: Page): String? = null
     fun description(page: Page): String? = null
-    suspend fun image(page: Page): String? = null
+    suspend fun imageUrl(page: Page): String? = null
     fun author(page: Page): String? = null
-    fun publisher(page: Page): String? = null
+    fun siteName(page: Page): String? = null
     fun date(page: Page): String? = null
-    fun logo(page: Page): String? = null
+    fun logoUrl(page: Page): String? = null
 
     /** Whether the page's language tags describe its content. When not, the page gets no language. */
-    val readsLang: Boolean get() = true
+    val readsLanguage: Boolean get() = true
 }
 
 /** Whether [url]'s host is one of [domains] or a subdomain of one. */

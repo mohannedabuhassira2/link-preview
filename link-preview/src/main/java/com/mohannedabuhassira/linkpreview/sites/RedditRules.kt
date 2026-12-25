@@ -19,10 +19,10 @@ internal class RedditRules(
     override fun description(page: Page): String? =
         page.tags.meta(MetaTags.DESCRIPTION)?.let(textCleaner::description)
 
-    override suspend fun image(page: Page): String? =
+    override suspend fun imageUrl(page: Page): String? =
         imageUrlCleaner.clean(page.tags.meta(MetaTags.OG_IMAGE), page.url)
 
-    override fun publisher(page: Page): String = "Reddit"
+    override fun siteName(page: Page): String = "Reddit"
 
     private companion object {
         val DOMAINS = listOf("reddit.com", "redd.it")

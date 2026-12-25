@@ -1,7 +1,7 @@
 # link-preview
 
 A lightweight Kotlin library that reads a link's metadata (title, description, image, author,
-publisher, date, logo and language) from the page's `<head>`, which it downloads and nothing more.
+site name, date, logo and language) from the page's `<head>`, which it downloads and nothing more.
 Sites like X, YouTube, Reddit, Instagram, TikTok, Facebook and Spotify get rules of their own.
 
 ```kotlin
@@ -19,7 +19,7 @@ wins. These are `UserAgents.DEFAULT`. Add your own after them:
 val linkPreview = LinkPreview(okHttpClient, userAgents = UserAgents.DEFAULT + "MyBot/1.0")
 ```
 
-`metadata.image` is the image the page gives that user agent. It isn't checked to load: let
+`metadata.imageUrl` is the image the page gives that user agent. It isn't checked to load: let
 your image loader handle one that fails.
 
 ## How it got here
@@ -58,7 +58,7 @@ Node.js library that gets metadata out of any web page, shapes how this library 
 
 Where it differs on purpose:
 
-- A publisher guessed from the page's title is kept only when it names the page's domain, and
+- A site name guessed from the page's title is kept only when it names the page's domain, and
   more separators count ("—", "·" and others, not just "-" and "|").
 - A page without a declared logo gets its touch icon or favicon, the biggest one it links to, with
   no extra requests to check that it loads.

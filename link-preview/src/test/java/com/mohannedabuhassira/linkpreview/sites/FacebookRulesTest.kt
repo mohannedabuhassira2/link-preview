@@ -143,15 +143,15 @@ class FacebookRulesTest {
     }
 
     @Test
-    fun `the publisher is always Facebook and the page's language isn't read`() {
+    fun `the site name is always Facebook and the page's language isn't read`() {
         // given
         val page = page("https://www.facebook.com/jane")
 
         // when
-        val publisher = sut.publisher(page)
+        val siteName = sut.siteName(page)
 
         // then
-        assertEquals("Facebook", publisher)
-        assertFalse(sut.readsLang)
+        assertEquals("Facebook", siteName)
+        assertFalse(sut.readsLanguage)
     }
 }

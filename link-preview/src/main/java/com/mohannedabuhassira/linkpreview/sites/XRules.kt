@@ -47,13 +47,13 @@ internal class XRules(
         return description?.let(textCleaner::description)
     }
 
-    override suspend fun image(page: Page): String? {
+    override suspend fun imageUrl(page: Page): String? {
         val tags = page.tags
         val image = tags.jsonLd(JsonLdPaths.MAIN_ENTITY_IMAGE) ?: tags.meta(MetaTags.OG_IMAGE)
         return imageUrlCleaner.clean(image?.toLargeProfileImage(), page.url)
     }
 
-    override fun publisher(page: Page): String = "X"
+    override fun siteName(page: Page): String = "X"
 
     private fun profileUsername(url: HttpUrl): String? {
         val username = url.encodedPathSegments[0]

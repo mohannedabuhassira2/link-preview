@@ -9,8 +9,8 @@ import com.mohannedabuhassira.linkpreview.fetch.ping.ReachabilityChecker
 import com.mohannedabuhassira.linkpreview.fields.date.DateRules
 import com.mohannedabuhassira.linkpreview.fields.text.AuthorRules
 import com.mohannedabuhassira.linkpreview.fields.text.DescriptionRules
-import com.mohannedabuhassira.linkpreview.fields.text.LangRules
-import com.mohannedabuhassira.linkpreview.fields.text.PublisherRules
+import com.mohannedabuhassira.linkpreview.fields.text.LanguageRules
+import com.mohannedabuhassira.linkpreview.fields.text.SiteNameRules
 import com.mohannedabuhassira.linkpreview.fields.text.TitleRules
 import com.mohannedabuhassira.linkpreview.fields.url.ImageRules
 import com.mohannedabuhassira.linkpreview.fields.url.LogoRules
@@ -43,11 +43,11 @@ internal class MetadataExtractor(httpClient: OkHttpClient) {
     private val titleRules = TitleRules(textCleaner)
     private val descriptionRules = DescriptionRules(textCleaner)
     private val imageRules = ImageRules(imageUrlCleaner)
-    private val publisherRules = PublisherRules(textCleaner)
+    private val siteNameRules = SiteNameRules(textCleaner)
     private val authorRules = AuthorRules(textCleaner)
     private val dateRules = DateRules(dateCleaner)
     private val logoRules = LogoRules(imageUrlCleaner)
-    private val langRules = LangRules(textCleaner)
+    private val languageRules = LanguageRules(textCleaner)
 
     private val sites: List<SiteRules> = listOf(
         XRules(textCleaner, urlCleaner, imageUrlCleaner),
@@ -71,12 +71,12 @@ internal class MetadataExtractor(httpClient: OkHttpClient) {
             url = site?.url(page) ?: urlRules.url(page),
             title = site?.title(page) ?: titleRules.title(page),
             description = site?.description(page) ?: descriptionRules.description(page),
-            image = site?.image(page) ?: imageRules.image(page),
-            publisher = site?.publisher(page) ?: publisherRules.publisher(page),
+            imageUrl = site?.imageUrl(page) ?: imageRules.imageUrl(page),
+            siteName = site?.siteName(page) ?: siteNameRules.siteName(page),
             author = site?.author(page) ?: authorRules.author(page),
             date = site?.date(page) ?: dateRules.date(page),
-            logo = site?.logo(page) ?: logoRules.logo(page),
-            lang = if (site?.readsLang == false) null else langRules.lang(page),
+            logoUrl = site?.logoUrl(page) ?: logoRules.logoUrl(page),
+            language = if (site?.readsLanguage == false) null else languageRules.language(page),
         )
     }
 }

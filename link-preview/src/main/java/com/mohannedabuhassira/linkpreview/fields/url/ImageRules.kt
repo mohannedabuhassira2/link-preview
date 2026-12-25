@@ -11,7 +11,7 @@ import com.mohannedabuhassira.linkpreview.page.Page
 internal class ImageRules(
     private val imageUrlCleaner: ImageUrlCleaner
 ) {
-    fun image(page: Page): String? {
+    fun imageUrl(page: Page): String? {
         val tags = page.tags
         return firstOf(
             { tags.meta(MetaTags.OG_IMAGE_SECURE_URL) },

@@ -34,7 +34,7 @@ class ImageRulesTest {
         }
 
         // when
-        val image = sut.image(page)
+        val image = sut.imageUrl(page)
 
         // then
         assertEquals("/og.jpg", image)
@@ -49,7 +49,7 @@ class ImageRulesTest {
         }
 
         // when
-        val image = sut.image(page)
+        val image = sut.imageUrl(page)
 
         // then
         assertEquals("https://example.com/secure.jpg", image)
@@ -65,7 +65,7 @@ class ImageRulesTest {
         }
 
         // when
-        val image = sut.image(page)
+        val image = sut.imageUrl(page)
 
         // then
         assertEquals("https://example.com/poster.jpg", image)
@@ -77,7 +77,7 @@ class ImageRulesTest {
         val page = page { jsonLd("""{"@type": "NewsArticle", "image": {"url": "https://cdn.example.com/a.jpg"}}""") }
 
         // when
-        val image = sut.image(page)
+        val image = sut.imageUrl(page)
 
         // then
         assertEquals("https://cdn.example.com/a.jpg", image)
@@ -89,7 +89,7 @@ class ImageRulesTest {
         val page = page { title("Only a title") }
 
         // when
-        val image = sut.image(page)
+        val image = sut.imageUrl(page)
 
         // then
         assertNull(image)

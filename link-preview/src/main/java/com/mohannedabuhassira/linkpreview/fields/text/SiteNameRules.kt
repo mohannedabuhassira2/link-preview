@@ -12,10 +12,10 @@ import okhttp3.HttpUrl
  * The site's name: one the page declares, kept as it is, else one guessed from its title, kept only
  * when it names the page's site.
  */
-internal class PublisherRules(
+internal class SiteNameRules(
     private val textCleaner: TextCleaner
 ) {
-    fun publisher(page: Page): String? =
+    fun siteName(page: Page): String? =
         declaredPublisher(page) ?: guessedPublisher(page)
 
     private fun declaredPublisher(page: Page): String? {
@@ -30,12 +30,12 @@ internal class PublisherRules(
             { tags.meta(MetaTags.TWITTER_APP_NAME_IPHONE) },
             { tags.meta(MetaTags.TWITTER_APP_NAME_IPAD) },
             { tags.meta(MetaTags.TWITTER_APP_NAME_GOOGLE_PLAY) },
-        ) { textCleaner.publisher(it) }
+        ) { textCleaner.siteName(it) }
     }
 
     private fun guessedPublisher(page: Page): String? =
         page.tags.documentTitle?.let(::publisherFromTitle)
-            ?.let(textCleaner::publisher)
+            ?.let(textCleaner::siteName)
             ?.takeIf { namesSite(it, page.url) }
 
     /**
