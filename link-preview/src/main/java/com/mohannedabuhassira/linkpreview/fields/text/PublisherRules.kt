@@ -34,7 +34,7 @@ internal class PublisherRules(
     }
 
     private fun guessedPublisher(page: Page): String? =
-        page.tags.firstText(TITLE, ::publisherFromTitle)
+        page.tags.documentTitle?.let(::publisherFromTitle)
             ?.let(textCleaner::publisher)
             ?.takeIf { namesSite(it, page.url) }
 
@@ -62,7 +62,6 @@ internal class PublisherRules(
         TITLE_SEPARATOR.findAll(title).lastOrNull()?.let { title.substring(it.range.last + 1) }
 
     private companion object {
-        const val TITLE = "title"
         const val MIN_NAME_TO_CONTAIN = 3
 
         /** "-", "|", "–", "—", "·" or "•" with spaces around it, so the "-" of "Wi-Fi" isn't one. */

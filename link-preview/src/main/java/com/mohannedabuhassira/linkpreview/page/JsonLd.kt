@@ -6,125 +6,157 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.booleanOrNull
-import kotlinx.serialization.json.doubleOrNull
 import org.jsoup.parser.Parser
 
-/** The page's `<script type="application/ld+json">` blocks. */
-internal class JsonLd private constructor(private val items: List<JsonElement>) {
-
+/**
+ * The page's JSON-LD: the objects in its `<script type="application/ld+json">` blocks, which sites
+ * add to describe the page, such as its headline, authors and publisher.
+ */
+internal class JsonLd private constructor(
+    private val objects: List<JsonObject>
+) {
     /**
-     * The text at [path], e.g. "publisher.name", from the first item with a value there.
-     * Failing that, a search of the first item that has [path] somewhere, matching its exact
-     * nesting first ("a and b" for several), then at any depth. HTML entities are decoded.
+     * The text at [path], like "publisher.name", with HTML entities decoded.
+     *
+     * Lists on the way are stepped into, so "author.name" gives "Jane Doe and John Roe" for two
+     * authors. When no object has the path at its top, it's looked for deeper inside them, such as
+     * under "mainEntity".
      */
-    fun value(path: String): String? {
-        val text = when (val result = find(path)) {
-            is String -> result
-            is JsonPrimitive -> result.takeIf { it.isString }?.content
-            else -> null
-        }
-        return text?.let { Parser.unescapeEntities(it, false) }
+    fun text(path: String): String? {
+        val keys = path.split('.')
+        val text = textAtTop(keys) ?: textDeeper(keys) ?: return null
+        return Parser.unescapeEntities(text, false)
     }
 
-    /** The value at [path] when it's an object, e.g. a `{ url, width, height }` logo. */
-    fun objectAt(path: String): JsonObject? = find(path) as? JsonObject
-
-    /** The value at [path] (a [JsonElement]), or a [String] the search found, or null. */
-    private fun find(path: String): Any? {
-        val props = path.split('.')
-        var value: JsonElement? = null
-        var fallback: Any? = null
-
-        for (item in items) {
-            value = get(item, props)
-            if (value.isPresent()) break
-            if (value != null) continue
-            if (fallback != null) continue
-            val exact = search(item, props, isExact = true)
-            fallback = if (exact.isNotEmpty()) {
-                if (exact.size > 1) exact.joinToString(" and ") else exact.first()
-            } else {
-                search(item, props, isExact = false).firstOrNull()
+    /** The object at [path], like a `{ url, width, height }` logo, from the first object with one. */
+    fun objectAt(path: String): JsonObject? {
+        val keys = path.split('.')
+        for (jsonObject in objects) {
+            val found = elementAt(jsonObject, keys)
+            if (found is JsonObject && found.isNotEmpty()) {
+                return found
             }
         }
-        return value ?: fallback
+        return null
     }
 
-    /** The value at [props]. JSON null counts as missing. */
-    private fun get(root: JsonElement, props: List<String>): JsonElement? =
-        props.fold(root as JsonElement?) { node, prop ->
-            when (node) {
-                is JsonObject -> node[prop]
-                is JsonArray -> prop.toIntOrNull()?.let { node.getOrNull(it) }
+    /** The texts at [keys] in the first object that has any, joined with " and ". */
+    private fun textAtTop(keys: List<String>): String? {
+        for (jsonObject in objects) {
+            val texts = textsAt(jsonObject, keys)
+            if (texts.isNotEmpty()) {
+                return texts.joinToString(" and ")
+            }
+        }
+        return null
+    }
+
+    /** The first text at [keys] when they start somewhere inside an object, not at its top. */
+    private fun textDeeper(keys: List<String>): String? {
+        for (jsonObject in objects) {
+            val text = firstTextInside(jsonObject, keys)
+            if (text != null) {
+                return text
+            }
+        }
+        return null
+    }
+
+    /**
+     * The texts at [keys], starting from [element]. A list on the way is stepped into: by index
+     * when the key is a number, otherwise every item in it.
+     */
+    private fun textsAt(element: JsonElement?, keys: List<String>): List<String> {
+        if (keys.isEmpty()) {
+            return textsOf(element)
+        }
+
+        val key = keys.first()
+        val rest = keys.drop(1)
+        return when (element) {
+            is JsonObject -> textsAt(element[key], rest)
+            is JsonArray -> {
+                val index = key.toIntOrNull()
+                if (index != null) {
+                    textsAt(element.getOrNull(index), rest)
+                } else {
+                    element.flatMap { textsAt(it, keys) }
+                }
+            }
+            else -> emptyList()
+        }
+    }
+
+    /** The first text at [keys], starting from [element] or from anywhere inside it. */
+    private fun firstTextInside(element: JsonElement, keys: List<String>): String? {
+        textsAt(element, keys).firstOrNull()?.let { return it }
+
+        val children = when (element) {
+            is JsonObject -> element.filterKeys { !it.startsWith("@") }.values
+            is JsonArray -> element
+            else -> return null
+        }
+        for (child in children) {
+            firstTextInside(child, keys)?.let { return it }
+        }
+        return null
+    }
+
+    /** The texts [element] is: a string, the strings in a list, or an object's "name". */
+    private fun textsOf(element: JsonElement?): List<String> =
+        when (element) {
+            is JsonPrimitive -> if (element.isString && element.content.isNotBlank()) {
+                listOf(element.content)
+            } else {
+                emptyList()
+            }
+            is JsonArray -> element.flatMap(::textsOf)
+            is JsonObject -> textsOf(element["name"])
+            else -> emptyList()
+        }
+
+    /** The element at [keys], starting from [element], with numbers for list indexes. */
+    private fun elementAt(element: JsonElement, keys: List<String>): JsonElement? {
+        var current: JsonElement? = element
+        for (key in keys) {
+            current = when (current) {
+                is JsonObject -> current[key]
+                is JsonArray -> key.toIntOrNull()?.let { current.getOrNull(it) }
                 else -> null
             }
-        }.takeUnless { it is JsonNull }
-
-    /**
-     * The values under [props] in [data], as text. With [isExact], [props] must match from where it
-     * starts; otherwise they're also looked for at any depth.
-     */
-    private fun search(data: JsonElement?, props: List<String>, isExact: Boolean): List<String> =
-        when (data) {
-            null, JsonNull -> emptyList()
-            is JsonPrimitive -> if (props.isEmpty()) listOf(data.content) else emptyList()
-            is JsonArray -> {
-                val index = props.firstOrNull()?.let { ARRAY_INDEX.matchEntire(it) }?.groupValues?.get(1)
-                when {
-                    index != null ->
-                        data.getOrNull(index.toInt())?.let { search(it, props.drop(1), isExact) }
-                            ?: emptyList()
-                    props.isEmpty() && data.all { it.isStringOrNumber() } -> data.map { (it as JsonPrimitive).content }
-                    else -> data.flatMap { search(it, props, isExact) }
-                }
-            }
-            is JsonObject -> {
-                val current = props.firstOrNull()
-                if (current == null) {
-                    listOfNotNull((data["name"] as? JsonPrimitive)?.takeIf { it.isString }?.content)
-                } else {
-                    val result = if (current in data) search(data[current], props.drop(1), isExact) else emptyList()
-                    when {
-                        result.isNotEmpty() -> result
-                        isExact -> emptyList()
-                        else -> data.entries
-                            .filterNot { (key, _) -> key.startsWith("@") }
-                            .flatMap { (_, child) -> search(child, props, isExact = false) }
-                    }
-                }
-            }
         }
-
-    /** Whether a value counts as found: not empty, or a number or boolean. */
-    private fun JsonElement?.isPresent(): Boolean = when (this) {
-        null, JsonNull -> false
-        is JsonPrimitive -> if (isString) content.isNotEmpty() else doubleOrNull != null || booleanOrNull != null
-        is JsonObject -> isNotEmpty()
-        is JsonArray -> isNotEmpty()
+        return current
     }
 
-    private fun JsonElement.isStringOrNumber(): Boolean =
-        this is JsonPrimitive && (isString || doubleOrNull != null)
-
     companion object {
-        private val ARRAY_INDEX = Regex("^\\[(\\d+)]$")
         private val json = Json { isLenient = true }
 
+        /** The objects in [scripts]. Blocks that aren't valid JSON are skipped. */
+        fun parse(scripts: List<String>): JsonLd = JsonLd(scripts.flatMap(::objectsIn))
+
+        /** A block's objects: the block itself, or each object when it's a list. */
+        private fun objectsIn(script: String): List<JsonObject> =
+            when (val element = runCatching { json.parseToJsonElement(script) }.getOrNull()) {
+                is JsonObject -> withoutGraph(element)
+                is JsonArray -> element.filterIsInstance<JsonObject>().flatMap(::withoutGraph)
+                else -> emptyList()
+            }
+
         /**
-         * Each block that parses, with an `@graph` block's items each merged over its other
-         * properties. Blocks that aren't valid JSON are skipped.
+         * An object whose "@graph" lists several objects becomes those objects, each keeping the
+         * outer object's other keys, like "@context".
          */
-        fun parse(scripts: List<String>): JsonLd = JsonLd(scripts.flatMap(::items))
+        private fun withoutGraph(jsonObject: JsonObject): List<JsonObject> {
+            val graph = jsonObject["@graph"]
+            if (graph == null || graph is JsonNull) {
+                return listOf(jsonObject)
+            }
 
-        private fun items(script: String): List<JsonElement> {
-            val element = runCatching { json.parseToJsonElement(script) }.getOrNull() ?: return emptyList()
-            if (element !is JsonObject) return listOf(element).filterIsInstance<JsonArray>()
-
-            val graph = element["@graph"]?.takeUnless { it is JsonNull } ?: return listOf(element)
-            val props = element - "@graph"
-            if (graph !is JsonArray) return listOf(JsonObject(props))
-            return graph.filterIsInstance<JsonObject>().map { item -> JsonObject(props + item) }
+            val outerKeys = jsonObject - "@graph"
+            if (graph !is JsonArray) {
+                return listOf(JsonObject(outerKeys))
+            }
+            return graph.filterIsInstance<JsonObject>().map { item -> JsonObject(outerKeys + item) }
         }
     }
 }
