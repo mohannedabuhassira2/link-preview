@@ -3,73 +3,77 @@ package com.mohannedabuhassira.linkpreview.fields
 import com.mohannedabuhassira.linkpreview.clean.url.ImageUrlCleaner
 import com.mohannedabuhassira.linkpreview.page.HtmlTags
 import com.mohannedabuhassira.linkpreview.page.JsonLdPaths
+import com.mohannedabuhassira.linkpreview.page.LinkRels
 import com.mohannedabuhassira.linkpreview.page.MetaTags
 import com.mohannedabuhassira.linkpreview.page.Page
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.booleanOrNull
-import kotlinx.serialization.json.doubleOrNull
 
-/** The site's logo, from the first place that has one. */
+/**
+ * The site's logo, from the first place that has one: a logo the page declares, else its touch
+ * icon or favicon, which nearly every site's `<head>` links to.
+ */
 internal class LogoRules(
     private val imageUrlCleaner: ImageUrlCleaner
 ) {
+    fun logo(page: Page): String? =
+        declaredLogo(page) ?: squareJsonLdLogo(page) ?: icon(page)
 
-    fun logo(page: Page): String? {
-        val tags = page.tags
-        return firstOf(
-            { tags.meta(MetaTags.OG_LOGO) },
-            { tags.attr(META_ITEMPROP_LOGO, CONTENT) },
-            { tags.attr(IMG_ITEMPROP_LOGO, SRC) },
-            { tags.attr(IMG_IN_ITEMPROP_LOGO, SRC) },
-            { squareLogoUrl(tags, JsonLdPaths.BRAND_LOGO) },
-            { squareLogoUrl(tags, JsonLdPaths.ORGANIZATION_LOGO) },
-            { squareLogoUrl(tags, JsonLdPaths.PLACE_LOGO) },
-            { squareLogoUrl(tags, JsonLdPaths.PRODUCT_LOGO) },
-            { squareLogoUrl(tags, JsonLdPaths.SERVICE_LOGO) },
-            { squareLogoUrl(tags, JsonLdPaths.PUBLISHER_LOGO) },
-            { squareLogoUrl(tags, JsonLdPaths.LOGO_URL) },
-            { squareLogoUrl(tags, JsonLdPaths.LOGO) },
-        ) { imageUrlCleaner.clean(it, page.url) }
-    }
+    private fun declaredLogo(page: Page): String? =
+        firstLogo(
+            page,
+            { page.tags.meta(MetaTags.OG_LOGO) },
+            { page.tags.attr(META_ITEMPROP_LOGO, CONTENT) },
+        )
 
-    /** The logo's URL, when its width and height are set and equal. */
+    /** A JSON-LD logo counts only when it's square, as a wide wordmark doesn't fit a preview's icon. */
+    private fun squareJsonLdLogo(page: Page): String? =
+        firstLogo(
+            page,
+            { squareLogoUrl(page.tags, JsonLdPaths.BRAND_LOGO) },
+            { squareLogoUrl(page.tags, JsonLdPaths.ORGANIZATION_LOGO) },
+            { squareLogoUrl(page.tags, JsonLdPaths.PLACE_LOGO) },
+            { squareLogoUrl(page.tags, JsonLdPaths.PRODUCT_LOGO) },
+            { squareLogoUrl(page.tags, JsonLdPaths.SERVICE_LOGO) },
+            { squareLogoUrl(page.tags, JsonLdPaths.PUBLISHER_LOGO) },
+            { squareLogoUrl(page.tags, JsonLdPaths.LOGO_URL) },
+            { squareLogoUrl(page.tags, JsonLdPaths.LOGO) },
+        )
+
+    /** The touch icon first, as it's big and square, then the favicon; the biggest of each. */
+    private fun icon(page: Page): String? =
+        firstLogo(
+            page,
+            { page.tags.biggestLink(LinkRels.APPLE_TOUCH_ICON) },
+            { page.tags.biggestLink(LinkRels.ICON) },
+            { page.tags.biggestLink(LinkRels.SHORTCUT_ICON) },
+        )
+
+    private fun firstLogo(page: Page, vararg steps: () -> String?): String? =
+        firstOf(*steps) {
+            imageUrlCleaner.clean(it, page.url)
+        }
+
+    /** The logo's URL, when its width and height are the same positive number. */
     private fun squareLogoUrl(tags: HtmlTags, path: String): String? {
         val logo = tags.jsonLdObject(path) ?: return null
-        val width = logo[WIDTH] as? JsonPrimitive ?: return null
-        val height = logo[HEIGHT] as? JsonPrimitive ?: return null
-        if (!width.isTruthy() || !height.isTruthy() || !width.sameValueAs(height)) {
+        val width = logo.number(WIDTH) ?: return null
+        if (width <= 0 || width != logo.number(HEIGHT)) {
             return null
         }
 
-        return (logo[URL] as? JsonPrimitive)
-            ?.takeIf(JsonPrimitive::isString)
-            ?.content
+        return (logo[URL] as? JsonPrimitive)?.takeIf { it.isString }?.content
     }
 
-    private fun JsonPrimitive.isTruthy(): Boolean =
-        if (isString) {
-            content.isNotEmpty()
-        } else {
-            doubleOrNull?.let { it != 0.0 && !it.isNaN() } ?: (booleanOrNull == true)
-        }
-
-    /** Same type and value. */
-    private fun JsonPrimitive.sameValueAs(other: JsonPrimitive): Boolean =
-        when {
-            isString != other.isString -> false
-            isString -> content == other.content
-            else -> doubleOrNull != null && doubleOrNull == other.doubleOrNull
-        }
+    /** The value at [key] as a number, whether the page wrote it as 512 or "512". */
+    private fun JsonObject.number(key: String): Double? = (this[key] as? JsonPrimitive)?.content?.toDoubleOrNull()
 
     private companion object {
         const val CONTENT = "content"
-        const val SRC = "src"
         const val WIDTH = "width"
         const val HEIGHT = "height"
         const val URL = "url"
 
         const val META_ITEMPROP_LOGO = "meta[itemprop=logo]"
-        const val IMG_ITEMPROP_LOGO = "img[itemprop=logo]"
-        const val IMG_IN_ITEMPROP_LOGO = "[itemprop=logo] img"
     }
 }

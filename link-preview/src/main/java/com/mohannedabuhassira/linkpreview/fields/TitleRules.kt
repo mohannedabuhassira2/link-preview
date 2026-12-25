@@ -7,7 +7,7 @@ import com.mohannedabuhassira.linkpreview.page.Page
 
 /** The page's title, from the first place that has one. */
 internal class TitleRules(
-    private val textCleaner: TextCleaner,
+    private val textCleaner: TextCleaner
 ) {
     fun title(page: Page): String? {
         val tags = page.tags

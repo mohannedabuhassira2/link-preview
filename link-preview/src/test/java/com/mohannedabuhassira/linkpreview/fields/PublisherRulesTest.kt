@@ -64,6 +64,30 @@ class PublisherRulesTest {
     }
 
     @Test
+    fun `dashes, dots and bullets with spaces around them separate the title too`() {
+        // given
+        val titles = listOf("Big story — Example", "Big story – Example", "Repo · Example", "Story • Example")
+
+        // when
+        val publishers = titles.map { title -> sut.publisher(page { title(title) }) }
+
+        // then
+        assertEquals(List(titles.size) { "Example" }, publishers)
+    }
+
+    @Test
+    fun `a dash inside a word doesn't separate the title`() {
+        // given
+        val page = page { title("Wi-Fi tips") }
+
+        // when
+        val publisher = sut.publisher(page)
+
+        // then
+        assertNull(publisher)
+    }
+
+    @Test
     fun `a title without a separator gives no publisher`() {
         // given
         val page = page { title("Big story") }

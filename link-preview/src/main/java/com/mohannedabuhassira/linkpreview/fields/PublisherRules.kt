@@ -8,13 +8,16 @@ import com.mohannedabuhassira.linkpreview.page.Page
 import okhttp3.HttpUrl
 
 /**
- * The site's name, from the first place that has one. Names the page declares are kept as they are;
- * names guessed from its logo, brand link or title are kept only when they name the page's site.
+ * The site's name: one the page declares, kept as it is, else one guessed from its title, kept only
+ * when it names the page's site.
  */
 internal class PublisherRules(
-    private val textCleaner: TextCleaner,
+    private val textCleaner: TextCleaner
 ) {
-    fun publisher(page: Page): String? {
+    fun publisher(page: Page): String? =
+        declaredPublisher(page) ?: guessedPublisher(page)
+
+    private fun declaredPublisher(page: Page): String? {
         val tags = page.tags
         return firstOf(
             { tags.jsonLd(JsonLdPaths.PUBLISHER_NAME) },
@@ -27,20 +30,12 @@ internal class PublisherRules(
             { tags.meta(MetaTags.TWITTER_APP_NAME_IPAD) },
             { tags.meta(MetaTags.TWITTER_APP_NAME_GOOGLE_PLAY) },
         ) { textCleaner.publisher(it) }
-            ?: guessedPublisher(page)
     }
 
-    private fun guessedPublisher(page: Page): String? {
-        val tags = page.tags
-        return firstOf(
-            { tags.firstText(LOGO_ID) },
-            { tags.firstText(LOGO_CLASS) },
-            { tags.firstText(BRAND_LINK) },
-            { tags.attr(LOGO_LINK_IMAGE, ALT) },
-            { tags.attr(LOGO_IMAGE, ALT) },
-            { tags.firstText(TITLE, ::publisherFromTitle) },
-        ) { guess -> textCleaner.publisher(guess)?.takeIf { namesSite(it, page.url) } }
-    }
+    private fun guessedPublisher(page: Page): String? =
+        page.tags.firstText(TITLE, ::publisherFromTitle)
+            ?.let(textCleaner::publisher)
+            ?.takeIf { namesSite(it, page.url) }
 
     /**
      * Whether [name] holds the name [url]'s registered domain is under: "The Verge" for theverge.com,
@@ -48,7 +43,9 @@ internal class PublisherRules(
      * Hosts without a registered domain, such as IP addresses, can't be checked and keep any name.
      */
     private fun namesSite(name: String, url: HttpUrl): Boolean {
-        val siteName = url.topPrivateDomain()?.substringBefore('.')?.lettersAndDigits() ?: return true
+        val siteName = url.topPrivateDomain()
+            ?.substringBefore('.')
+            ?.lettersAndDigits() ?: return true
         val letters = name.lettersAndDigits()
         if (siteName.length < MIN_NAME_TO_CONTAIN) {
             return letters == siteName
@@ -59,24 +56,15 @@ internal class PublisherRules(
 
     private fun String.lettersAndDigits(): String = lowercase().filter(Char::isLetterOrDigit)
 
-    /** The part of [title] after its last "-" or "|" separator. */
-    private fun publisherFromTitle(title: String): String? {
-        var result = TITLE_SEPARATOR.find(title)?.groupValues?.get(1) ?: return null
-        while (true) {
-            result = TITLE_SEPARATOR.find(result)?.groupValues?.get(1) ?: return result
-        }
-    }
+    /** The part of [title] after its last separator, like "The Verge" in "Big story — The Verge". */
+    private fun publisherFromTitle(title: String): String? =
+        TITLE_SEPARATOR.findAll(title).lastOrNull()?.let { title.substring(it.range.last + 1) }
 
     private companion object {
-        const val LOGO_ID = "#logo"
-        const val LOGO_CLASS = ".logo"
-        const val BRAND_LINK = "a[class*=brand]"
-        const val LOGO_LINK_IMAGE = "[class*=logo] a img[alt]"
-        const val LOGO_IMAGE = "[class*=logo] img[alt]"
         const val TITLE = "title"
-        const val ALT = "alt"
         const val MIN_NAME_TO_CONTAIN = 3
 
-        val TITLE_SEPARATOR = Regex("^.*?[-|][$WHITESPACE]+(.*)\\z")
+        /** "-", "|", "–", "—", "·" or "•" with spaces around it, so the "-" of "Wi-Fi" isn't one. */
+        val TITLE_SEPARATOR = Regex("[$WHITESPACE][-|–—·•][$WHITESPACE]+")
     }
 }

@@ -1,57 +1,24 @@
 package com.mohannedabuhassira.linkpreview.fields
 
-import com.mohannedabuhassira.linkpreview.clean.date.DateCleaner
 import com.mohannedabuhassira.linkpreview.clean.text.TextCleaner
-import com.mohannedabuhassira.linkpreview.clean.text.WHITESPACE
 import com.mohannedabuhassira.linkpreview.page.JsonLdPaths
 import com.mohannedabuhassira.linkpreview.page.MetaTags
 import com.mohannedabuhassira.linkpreview.page.Page
 
 /** The page's author, from the first place that has one. */
 internal class AuthorRules(
-    private val textCleaner: TextCleaner,
-    private val dateCleaner: DateCleaner,
+    private val textCleaner: TextCleaner
 ) {
     fun author(page: Page): String? {
         val tags = page.tags
-        val steps: List<() -> String?> = listOf(
-            { author(tags.jsonLd(JsonLdPaths.AUTHOR_NAME)) },
-            { author(tags.jsonLd(JsonLdPaths.BRAND_NAME)) },
-            { author(tags.meta(MetaTags.AUTHOR)) },
-            { author(tags.meta(MetaTags.ARTICLE_AUTHOR)) },
-            { author(tags.firstText(ITEMPROP_AUTHOR_NAME)) },
-            { author(tags.firstText(ITEMPROP_AUTHOR)) },
-            { author(tags.firstText(REL_AUTHOR)) },
-            { strict(author(tags.firstText(AUTHOR_CLASS_LINK))) },
-            { strict(author(tags.firstText(LINK_IN_AUTHOR_CLASS))) },
-            { strict(author(tags.firstText(AUTHOR_PAGE_LINK))) },
-            { author(tags.firstText(SCREENNAME_LINK)) },
-            { strict(author(tags.firstText(AUTHOR_CLASS))) },
-            { strict(author(tags.firstText(BYLINE_CLASS, ::bylineWithoutDate))) },
-            { author(tags.meta(MetaTags.TWITTER_CREATOR)) },
-        )
-
-        return steps.firstNotNullOfOrNull { it() }
-    }
-
-    private fun author(value: String?): String? = value?.let(textCleaner::author)
-
-    /** At least two words. */
-    private fun strict(value: String?): String? = value?.takeIf(STRICT::containsMatchIn)
-
-    private fun bylineWithoutDate(text: String): String? = text.takeIf { dateCleaner.date(it) == null }
-
-    private companion object {
-        const val ITEMPROP_AUTHOR_NAME = "[itemprop*=author] [itemprop=name]"
-        const val ITEMPROP_AUTHOR = "[itemprop*=author]"
-        const val REL_AUTHOR = "[rel=author]"
-        const val AUTHOR_CLASS_LINK = "a[class*=author]"
-        const val LINK_IN_AUTHOR_CLASS = "[class*=author] a"
-        const val AUTHOR_PAGE_LINK = "a[href*=\"/author/\"]"
-        const val SCREENNAME_LINK = "a[class*=screenname]"
-        const val AUTHOR_CLASS = "[class*=author]"
-        const val BYLINE_CLASS = "[class*=byline]"
-
-        val STRICT = Regex("^[^$WHITESPACE]+[$WHITESPACE]+[^$WHITESPACE]+")
+        return firstOf(
+            { tags.jsonLd(JsonLdPaths.AUTHOR_NAME) },
+            { tags.jsonLd(JsonLdPaths.BRAND_NAME) },
+            { tags.meta(MetaTags.AUTHOR) },
+            { tags.meta(MetaTags.ARTICLE_AUTHOR) },
+            { tags.meta(MetaTags.TWITTER_CREATOR) },
+        ) {
+            textCleaner.author(it)
+        }
     }
 }

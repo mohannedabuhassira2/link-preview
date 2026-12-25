@@ -15,7 +15,7 @@ import kotlin.time.Duration.Companion.seconds
  */
 internal class ReachableUrl(
     httpClient: OkHttpClient,
-    timeout: Duration = 3.seconds,
+    timeout: Duration = 3.seconds
 ) {
     private val httpClient = httpClient.newBuilder()
         .callTimeout(timeout.inWholeMilliseconds, TimeUnit.MILLISECONDS)

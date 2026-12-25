@@ -48,6 +48,16 @@ internal class HtmlTags private constructor(
             ?.ifBlank { null }
     }
 
+    /**
+     * Href of the `<link>` with that rel whose sizes, like "192x192", are the biggest; the first one
+     * when none has sizes.
+     */
+    fun biggestLink(rel: String): String? =
+        document.select("link[rel=\"$rel\"][href]")
+            .maxByOrNull { it.attr("sizes").substringBefore('x').toIntOrNull() ?: 0 }
+            ?.attr("href")
+            ?.ifBlank { null }
+
     /** The text of the `<script>` with that id. */
     fun script(id: String): String? =
         document.selectFirst("script[id=\"$id\"]")
@@ -120,6 +130,8 @@ internal class HtmlTags private constructor(
 internal object LinkRels {
     const val APPLE_TOUCH_ICON = "apple-touch-icon"
     const val CANONICAL = "canonical"
+    const val ICON = "icon"
+    const val SHORTCUT_ICON = "shortcut icon"
 }
 
 /** `<meta>` names and properties the rules read. */

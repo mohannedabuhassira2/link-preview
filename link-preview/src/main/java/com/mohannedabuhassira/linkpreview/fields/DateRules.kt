@@ -1,59 +1,57 @@
 package com.mohannedabuhassira.linkpreview.fields
 
 import com.mohannedabuhassira.linkpreview.clean.date.DateCleaner
+import com.mohannedabuhassira.linkpreview.page.HtmlTags
 import com.mohannedabuhassira.linkpreview.page.JsonLdPaths
 import com.mohannedabuhassira.linkpreview.page.MetaTags
 import com.mohannedabuhassira.linkpreview.page.Page
 
 /** The page's date: the modified date, then the published date, then any date. */
 internal class DateRules(
-    private val dateCleaner: DateCleaner,
+    private val dateCleaner: DateCleaner
 ) {
-    fun date(page: Page): String? {
-        val tags = page.tags
-        return firstOf(
-            // The modified date
+    fun date(page: Page): String? =
+        modifiedDate(page.tags) ?: publishedDate(page.tags) ?: anyDate(page.tags)
+
+    private fun modifiedDate(tags: HtmlTags): String? =
+        firstDate(
             { tags.jsonLd(JsonLdPaths.DATE_MODIFIED) },
             { tags.attr(MODIFIED_TIME, CONTENT) },
             { tags.attr(ITEMPROP_DATE_MODIFIED, CONTENT) },
-            // The published date
+        )
+
+    private fun publishedDate(tags: HtmlTags): String? =
+        firstDate(
             { tags.jsonLd(JsonLdPaths.DATE_PUBLISHED) },
             { tags.jsonLd(JsonLdPaths.DATE_CREATED) },
             { tags.attr(PUBLISHED_TIME, CONTENT) },
             { tags.attr(ITEMPROP_DATE_PUBLISHED, CONTENT) },
             { tags.attr(ITEMPROP_DATE_PUBLISHED, TITLE) },
-            { tags.firstText(PUBLISH_CLASS) },
-            // Any date
+        )
+
+    /** A date the page doesn't say is the modified or published one. */
+    private fun anyDate(tags: HtmlTags): String? =
+        firstDate(
             { tags.meta(MetaTags.DATE) },
             { tags.attr(ITEMPROP_DATE, CONTENT) },
             { tags.attr(ITEMPROP_DATE, TITLE) },
-            { tags.attr(TIME_ITEMPROP_DATE, DATETIME) },
-            { tags.attr(TIME_WITH_DATETIME, DATETIME) },
-            { tags.firstText(BYLINE_CLASS) },
-            { tags.firstText(DATE_ID) },
-            { tags.firstText(DATE_CLASS) },
-            { tags.firstText(TIME_CLASS) },
-        ) { dateCleaner.date(it) }
-    }
+        )
+
+    private fun firstDate(vararg steps: () -> String?): String? =
+        firstOf(*steps) {
+            dateCleaner.date(it)
+        }
 
     private companion object {
         const val CONTENT = "content"
         const val TITLE = "title"
-        const val DATETIME = "datetime"
 
         const val MODIFIED_TIME = "meta[property*=modified_time]"
         const val ITEMPROP_DATE_MODIFIED = "[itemprop*=datemodified]"
 
         const val PUBLISHED_TIME = "meta[property*=published_time]"
         const val ITEMPROP_DATE_PUBLISHED = "[itemprop=datepublished]"
-        const val PUBLISH_CLASS = "[class*=publish]"
 
         const val ITEMPROP_DATE = "[itemprop*=date]"
-        const val TIME_ITEMPROP_DATE = "time[itemprop*=date]"
-        const val TIME_WITH_DATETIME = "time[datetime]"
-        const val BYLINE_CLASS = "[class*=byline]"
-        const val DATE_ID = "[id*=date]"
-        const val DATE_CLASS = "[class*=date]"
-        const val TIME_CLASS = "[class*=time]"
     }
 }

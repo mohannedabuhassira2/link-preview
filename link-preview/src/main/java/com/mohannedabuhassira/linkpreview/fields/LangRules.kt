@@ -6,7 +6,7 @@ import com.mohannedabuhassira.linkpreview.page.Page
 
 /** The page's language, from the first place that has one. */
 internal class LangRules(
-    private val textCleaner: TextCleaner,
+    private val textCleaner: TextCleaner
 ) {
     fun lang(page: Page): String? {
         val tags = page.tags
@@ -14,7 +14,9 @@ internal class LangRules(
             { tags.meta(MetaTags.OG_LOCALE) },
             { tags.attr(ITEMPROP_IN_LANGUAGE, CONTENT) },
             { tags.attr(HTML, LANG) },
-        ) { textCleaner.lang(it) }
+        ) {
+            textCleaner.lang(it)
+        }
     }
 
     private companion object {

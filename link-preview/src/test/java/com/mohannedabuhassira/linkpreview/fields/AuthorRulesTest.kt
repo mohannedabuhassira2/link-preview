@@ -1,6 +1,5 @@
 package com.mohannedabuhassira.linkpreview.fields
 
-import com.mohannedabuhassira.linkpreview.clean.date.DateCleaner
 import com.mohannedabuhassira.linkpreview.clean.text.TextCleaner
 import com.mohannedabuhassira.linkpreview.testing.page
 import com.mohannedabuhassira.linkpreview.testing.passValuesThrough
@@ -10,14 +9,10 @@ import io.mockk.impl.annotations.MockK
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 
 class AuthorRulesTest {
     @MockK
     private lateinit var textCleaner: TextCleaner
-
-    @MockK
-    private lateinit var dateCleaner: DateCleaner
 
     private lateinit var sut: AuthorRules
 
@@ -25,9 +20,7 @@ class AuthorRulesTest {
     fun setUp() {
         MockKAnnotations.init(this)
         textCleaner.passValuesThrough()
-        // Reads no text as a date, so bylines are kept.
-        every { dateCleaner.date(any()) } returns null
-        sut = AuthorRules(textCleaner, dateCleaner)
+        sut = AuthorRules(textCleaner)
     }
 
     @Test
@@ -74,33 +67,5 @@ class AuthorRulesTest {
 
         // then
         assertEquals("@jane", author)
-    }
-
-    @Test
-    fun `a byline that is a date is skipped`() {
-        // given
-        every { dateCleaner.date("December 8, 2026") } returns "2026-12-08T00:00:00.000Z"
-        val page = page {
-            raw("""<span class="byline">December 8, 2026</span>""")
-            raw("""<span class="byline">Jane Doe</span>""")
-        }
-
-        // when
-        val author = sut.author(page)
-
-        // then
-        assertEquals("Jane Doe", author)
-    }
-
-    @Test
-    fun `a byline of one word is not an author`() {
-        // given
-        val page = page { raw("""<span class="byline">Staff</span>""") }
-
-        // when
-        val author = sut.author(page)
-
-        // then
-        assertNull(author)
     }
 }

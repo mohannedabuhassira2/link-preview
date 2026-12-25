@@ -46,7 +46,7 @@ internal class MetadataExtractor(httpClient: OkHttpClient) {
     private val descriptionRules = DescriptionRules(textCleaner)
     private val imageRules = ImageRules(imageUrlCleaner)
     private val publisherRules = PublisherRules(textCleaner)
-    private val authorRules = AuthorRules(textCleaner, dateCleaner)
+    private val authorRules = AuthorRules(textCleaner)
     private val dateRules = DateRules(dateCleaner)
     private val logoRules = LogoRules(imageUrlCleaner)
     private val langRules = LangRules(textCleaner)

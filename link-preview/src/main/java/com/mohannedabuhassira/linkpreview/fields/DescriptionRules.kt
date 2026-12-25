@@ -8,7 +8,7 @@ import com.mohannedabuhassira.linkpreview.page.Page
 
 /** The page's description, from the first place that has one. */
 internal class DescriptionRules(
-    private val textCleaner: TextCleaner,
+    private val textCleaner: TextCleaner
 ) {
     fun description(page: Page): String? {
         val tags = page.tags
@@ -19,6 +19,8 @@ internal class DescriptionRules(
             { tags.itemProp(ItemProps.DESCRIPTION) },
             { tags.jsonLd(JsonLdPaths.ARTICLE_BODY) },
             { tags.jsonLd(JsonLdPaths.DESCRIPTION) },
-        ) { textCleaner.description(it) }
+        ) {
+            textCleaner.description(it)
+        }
     }
 }

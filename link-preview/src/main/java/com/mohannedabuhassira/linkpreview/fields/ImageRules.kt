@@ -10,7 +10,6 @@ import com.mohannedabuhassira.linkpreview.page.Page
 internal class ImageRules(
     private val imageUrlCleaner: ImageUrlCleaner
 ) {
-
     fun image(page: Page): String? {
         val tags = page.tags
         return firstOf(
@@ -23,6 +22,8 @@ internal class ImageRules(
             { tags.jsonLd(JsonLdPaths.FIRST_IMAGE_URL) },
             { tags.jsonLd(JsonLdPaths.IMAGE_URL) },
             { tags.jsonLd(JsonLdPaths.IMAGE) },
-        ) { imageUrlCleaner.clean(it, page.url) }
+        ) {
+            imageUrlCleaner.clean(it, page.url)
+        }
     }
 }

@@ -9,15 +9,17 @@ import com.mohannedabuhassira.linkpreview.page.Page
 internal class UrlRules(
     private val urlCleaner: UrlCleaner
 ) {
+    fun url(page: Page): String =
+        declaredUrl(page) ?: page.url.toString()
 
-    fun url(page: Page): String {
+    private fun declaredUrl(page: Page): String? {
         val tags = page.tags
         return firstOf(
             { tags.meta(MetaTags.OG_URL) },
             { tags.meta(MetaTags.TWITTER_URL) },
             { tags.link(LinkRels.CANONICAL) },
             { tags.attr(DEFAULT_ALTERNATE, HREF) },
-        ) { urlCleaner.clean(it, page.url)?.toString() } ?: page.url.toString()
+        ) { urlCleaner.clean(it, page.url)?.toString() }
     }
 
     private companion object {
