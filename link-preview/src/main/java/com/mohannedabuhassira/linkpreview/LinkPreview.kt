@@ -1,7 +1,8 @@
 package com.mohannedabuhassira.linkpreview
 
-import com.mohannedabuhassira.linkpreview.fetch.HeadFetcher
-import com.mohannedabuhassira.linkpreview.fetch.UserAgentFetchRace
+import com.mohannedabuhassira.linkpreview.fetch.head.HeadFetcher
+import com.mohannedabuhassira.linkpreview.fetch.head.UserAgentFetchRace
+import com.mohannedabuhassira.linkpreview.fetch.head.UserAgents
 import com.mohannedabuhassira.linkpreview.scrape.MetadataCache
 import com.mohannedabuhassira.linkpreview.scrape.MetadataExtractor
 import kotlinx.coroutines.Dispatchers

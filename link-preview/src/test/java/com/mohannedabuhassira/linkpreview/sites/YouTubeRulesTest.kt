@@ -2,7 +2,7 @@ package com.mohannedabuhassira.linkpreview.sites
 
 import com.mohannedabuhassira.linkpreview.clean.date.DateCleaner
 import com.mohannedabuhassira.linkpreview.clean.text.TextCleaner
-import com.mohannedabuhassira.linkpreview.fetch.ReachableUrl
+import com.mohannedabuhassira.linkpreview.fetch.ping.ReachableUrl
 import com.mohannedabuhassira.linkpreview.testing.page
 import com.mohannedabuhassira.linkpreview.testing.passValuesThrough
 import io.mockk.MockKAnnotations

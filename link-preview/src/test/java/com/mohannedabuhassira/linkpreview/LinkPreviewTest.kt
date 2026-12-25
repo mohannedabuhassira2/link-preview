@@ -1,5 +1,6 @@
 package com.mohannedabuhassira.linkpreview
 
+import com.mohannedabuhassira.linkpreview.fetch.head.UserAgents
 import com.mohannedabuhassira.linkpreview.testing.fakeWeb
 import com.mohannedabuhassira.linkpreview.testing.htmlPage
 import io.mockk.mockk

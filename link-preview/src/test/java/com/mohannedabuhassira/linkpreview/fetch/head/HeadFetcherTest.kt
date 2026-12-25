@@ -1,4 +1,4 @@
-package com.mohannedabuhassira.linkpreview.fetch
+package com.mohannedabuhassira.linkpreview.fetch.head
 
 import com.mohannedabuhassira.linkpreview.LinkPreviewLogger
 import kotlinx.coroutines.Dispatchers

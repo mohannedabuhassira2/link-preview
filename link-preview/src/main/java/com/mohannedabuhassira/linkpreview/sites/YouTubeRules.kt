@@ -2,8 +2,8 @@ package com.mohannedabuhassira.linkpreview.sites
 
 import com.mohannedabuhassira.linkpreview.clean.date.DateCleaner
 import com.mohannedabuhassira.linkpreview.clean.text.TextCleaner
-import com.mohannedabuhassira.linkpreview.fetch.ReachableUrl
-import com.mohannedabuhassira.linkpreview.fetch.await
+import com.mohannedabuhassira.linkpreview.fetch.ping.ReachableUrl
+import com.mohannedabuhassira.linkpreview.fetch.util.await
 import com.mohannedabuhassira.linkpreview.fields.firstOf
 import com.mohannedabuhassira.linkpreview.page.Page
 import kotlinx.coroutines.async

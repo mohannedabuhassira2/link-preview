@@ -1,6 +1,6 @@
-package com.mohannedabuhassira.linkpreview
+package com.mohannedabuhassira.linkpreview.fetch.head
 
-/** User agents sites answer with their metadata, for [LinkPreview]. */
+/** User agents sites answer with their metadata, tried in turn by [UserAgentFetchRace]. */
 internal object UserAgents {
     const val SLACKBOT: String = "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)"
 

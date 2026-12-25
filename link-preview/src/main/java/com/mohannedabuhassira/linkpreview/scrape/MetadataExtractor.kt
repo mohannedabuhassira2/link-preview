@@ -5,7 +5,7 @@ import com.mohannedabuhassira.linkpreview.clean.date.DateCleaner
 import com.mohannedabuhassira.linkpreview.clean.text.TextCleaner
 import com.mohannedabuhassira.linkpreview.clean.url.ImageUrlCleaner
 import com.mohannedabuhassira.linkpreview.clean.url.UrlCleaner
-import com.mohannedabuhassira.linkpreview.fetch.ReachableUrl
+import com.mohannedabuhassira.linkpreview.fetch.ping.ReachableUrl
 import com.mohannedabuhassira.linkpreview.fields.AuthorRules
 import com.mohannedabuhassira.linkpreview.fields.DateRules
 import com.mohannedabuhassira.linkpreview.fields.DescriptionRules
