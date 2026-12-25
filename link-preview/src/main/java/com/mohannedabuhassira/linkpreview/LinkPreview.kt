@@ -21,8 +21,7 @@ import okhttp3.OkHttpClient
  *
  * @param httpClient used for every request; redirects are followed as it's configured to. Pass
  * the app's own client to share its connections; by default the library makes its own.
- * @param extraUserAgents tried after the default ones, when none of them got a complete page. Each
- * must be printable ASCII, as an HTTP header is.
+ * @param extraUserAgents tried after the default ones, when none of them got a complete page.
  * @param cacheSize how many URLs' metadata is kept, each for a day after it was last used; 0 keeps
  * none. Metadata without a title isn't kept, so a page that failed to load is tried again.
  * @param logger receives what's done for each link. By default, nothing is printed, pass
@@ -36,9 +35,6 @@ public class LinkPreview(
 ) {
     init {
         require(cacheSize >= 0) { "The cache size can't be negative." }
-        require(extraUserAgents.all { userAgent -> userAgent.all { it == '\t' || it in ' '..'~' } }) {
-            "A user agent can only hold printable ASCII characters, as an HTTP header can."
-        }
     }
 
     private val cache = MetadataCache(cacheSize, logger)
