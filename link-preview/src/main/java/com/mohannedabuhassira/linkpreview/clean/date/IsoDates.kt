@@ -1,4 +1,4 @@
-package com.mohannedabuhassira.linkpreview.clean
+package com.mohannedabuhassira.linkpreview.clean.date
 
 import java.text.SimpleDateFormat
 import java.util.Date

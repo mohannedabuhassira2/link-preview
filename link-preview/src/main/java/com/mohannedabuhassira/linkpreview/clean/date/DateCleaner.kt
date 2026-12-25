@@ -1,5 +1,6 @@
-package com.mohannedabuhassira.linkpreview.clean
+package com.mohannedabuhassira.linkpreview.clean.date
 
+import com.mohannedabuhassira.linkpreview.clean.text.condenseWhitespace
 import java.text.ParseException
 import java.text.SimpleDateFormat
 import java.util.Locale

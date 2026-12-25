@@ -1,7 +1,7 @@
 package com.mohannedabuhassira.linkpreview.fields
 
-import com.mohannedabuhassira.linkpreview.clean.DateCleaner
-import com.mohannedabuhassira.linkpreview.clean.TextCleaner
+import com.mohannedabuhassira.linkpreview.clean.date.DateCleaner
+import com.mohannedabuhassira.linkpreview.clean.text.TextCleaner
 import com.mohannedabuhassira.linkpreview.testing.page
 import com.mohannedabuhassira.linkpreview.testing.passValuesThrough
 import io.mockk.MockKAnnotations

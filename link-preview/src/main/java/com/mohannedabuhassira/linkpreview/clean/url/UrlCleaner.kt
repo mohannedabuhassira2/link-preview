@@ -1,4 +1,4 @@
-package com.mohannedabuhassira.linkpreview.clean
+package com.mohannedabuhassira.linkpreview.clean.url
 
 import okhttp3.HttpUrl
 
@@ -10,10 +10,7 @@ import okhttp3.HttpUrl
  * "undefined", are rejected.
  */
 internal class UrlCleaner {
-
-    fun clean(value: String?, pageUrl: HttpUrl): String? = resolve(value, pageUrl)?.toString()
-
-    fun resolve(value: String?, pageUrl: HttpUrl): HttpUrl? {
+    fun clean(value: String?, pageUrl: HttpUrl): HttpUrl? {
         val trimmed = value?.trim()
         if (trimmed.isNullOrEmpty() || trimmed in NULLISH_VALUES) {
             return null

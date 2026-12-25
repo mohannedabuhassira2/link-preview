@@ -1,6 +1,6 @@
 package com.mohannedabuhassira.linkpreview.sites
 
-import com.mohannedabuhassira.linkpreview.clean.TextCleaner
+import com.mohannedabuhassira.linkpreview.clean.text.TextCleaner
 import com.mohannedabuhassira.linkpreview.page.JsonLdPaths
 import com.mohannedabuhassira.linkpreview.page.MetaTags
 import com.mohannedabuhassira.linkpreview.page.Page

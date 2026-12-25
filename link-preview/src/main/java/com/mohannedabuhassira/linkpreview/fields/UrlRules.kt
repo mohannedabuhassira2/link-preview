@@ -1,6 +1,6 @@
 package com.mohannedabuhassira.linkpreview.fields
 
-import com.mohannedabuhassira.linkpreview.clean.UrlCleaner
+import com.mohannedabuhassira.linkpreview.clean.url.UrlCleaner
 import com.mohannedabuhassira.linkpreview.page.LinkRels
 import com.mohannedabuhassira.linkpreview.page.MetaTags
 import com.mohannedabuhassira.linkpreview.page.Page
@@ -17,7 +17,7 @@ internal class UrlRules(
             { tags.meta(MetaTags.TWITTER_URL) },
             { tags.link(LinkRels.CANONICAL) },
             { tags.attr(DEFAULT_ALTERNATE, HREF) },
-        ) { urlCleaner.clean(it, page.url) } ?: page.url.toString()
+        ) { urlCleaner.clean(it, page.url)?.toString() } ?: page.url.toString()
     }
 
     private companion object {

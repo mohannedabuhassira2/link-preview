@@ -1,8 +1,8 @@
 package com.mohannedabuhassira.linkpreview.sites
 
-import com.mohannedabuhassira.linkpreview.clean.ImageUrlCleaner
-import com.mohannedabuhassira.linkpreview.clean.TextCleaner
-import com.mohannedabuhassira.linkpreview.clean.isoStringOf
+import com.mohannedabuhassira.linkpreview.clean.date.isoStringOf
+import com.mohannedabuhassira.linkpreview.clean.text.TextCleaner
+import com.mohannedabuhassira.linkpreview.clean.url.ImageUrlCleaner
 import com.mohannedabuhassira.linkpreview.fields.firstOf
 import com.mohannedabuhassira.linkpreview.page.LinkRels
 import com.mohannedabuhassira.linkpreview.page.MetaTags

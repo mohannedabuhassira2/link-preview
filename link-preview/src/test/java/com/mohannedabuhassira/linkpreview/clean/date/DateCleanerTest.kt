@@ -1,4 +1,4 @@
-package com.mohannedabuhassira.linkpreview.clean
+package com.mohannedabuhassira.linkpreview.clean.date
 
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test

@@ -1,4 +1,4 @@
-package com.mohannedabuhassira.linkpreview.clean
+package com.mohannedabuhassira.linkpreview.clean.url
 
 import com.mohannedabuhassira.linkpreview.testing.PAGE_URL
 import okhttp3.HttpUrl.Companion.toHttpUrl
@@ -27,7 +27,7 @@ class UrlCleanerTest {
         )
 
         // when
-        val cleaned = expected.keys.associateWith { sut.clean(it, pageUrl) }
+        val cleaned = expected.keys.associateWith { sut.clean(it, pageUrl)?.toString() }
 
         // then
         assertEquals(expected, cleaned)
@@ -43,7 +43,7 @@ class UrlCleanerTest {
         )
 
         // when
-        val cleaned = urls.map { sut.clean(it, pageUrl) }
+        val cleaned = urls.map { sut.clean(it, pageUrl)?.toString() }
 
         // then
         assertEquals(urls, cleaned)
@@ -55,7 +55,7 @@ class UrlCleanerTest {
         val url = "  https://other.com/a\n"
 
         // when
-        val cleaned = sut.clean(url, pageUrl)
+        val cleaned = sut.clean(url, pageUrl)?.toString()
 
         // then
         assertEquals("https://other.com/a", cleaned)
@@ -70,7 +70,7 @@ class UrlCleanerTest {
         )
 
         // when
-        val cleaned = urls.map { sut.clean(it, pageUrl) }
+        val cleaned = urls.map { sut.clean(it, pageUrl)?.toString() }
 
         // then
         assertEquals(listOf("https://other.com/a.jpg", "https://other.com/a.jpg"), cleaned)
@@ -86,7 +86,7 @@ class UrlCleanerTest {
         )
 
         // when
-        val cleaned = expected.keys.associateWith { sut.clean(it, pageUrl) }
+        val cleaned = expected.keys.associateWith { sut.clean(it, pageUrl)?.toString() }
 
         // then
         assertEquals(expected, cleaned)
@@ -101,7 +101,7 @@ class UrlCleanerTest {
         )
 
         // when
-        val cleaned = expected.keys.associateWith { sut.clean(it, pageUrl) }
+        val cleaned = expected.keys.associateWith { sut.clean(it, pageUrl)?.toString() }
 
         // then
         assertEquals(expected, cleaned)
@@ -123,7 +123,7 @@ class UrlCleanerTest {
         )
 
         // when
-        val cleaned = values.associateWith { sut.clean(it, pageUrl) }
+        val cleaned = values.associateWith { sut.clean(it, pageUrl)?.toString() }
 
         // then
         assertEquals(values.associateWith { null }, cleaned)

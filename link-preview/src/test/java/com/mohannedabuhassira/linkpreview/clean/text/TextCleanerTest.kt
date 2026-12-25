@@ -1,4 +1,4 @@
-package com.mohannedabuhassira.linkpreview.clean
+package com.mohannedabuhassira.linkpreview.clean.text
 
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -62,12 +62,55 @@ class TextCleanerTest {
     }
 
     @Test
+    fun `descriptions that are only dots are rejected`() {
+        // given
+        val values = listOf("...", " … ", ".....")
+
+        // when
+        val descriptions = values.associateWith(sut::description)
+
+        // then
+        assertEquals(values.associateWith { null }, descriptions)
+    }
+
+    @Test
     fun `authors lose a by or at prefix`() {
         // given
         val expected = mapOf(
             "By Jane Doe" to "Jane Doe",
             "  by   Jane   Doe" to "Jane Doe",
             "@verge" to "verge",
+            "@ verge" to "verge",
+        )
+
+        // when
+        val authors = expected.keys.associateWith(sut::author)
+
+        // then
+        assertEquals(expected, authors)
+    }
+
+    @Test
+    fun `authors keep an at sign that isn't at the start`() {
+        // given
+        val expected = mapOf(
+            "jane@example.com" to "jane@example.com",
+            "Jane Doe @ The Verge" to "Jane Doe @ The Verge",
+        )
+
+        // when
+        val authors = expected.keys.associateWith(sut::author)
+
+        // then
+        assertEquals(expected, authors)
+    }
+
+    @Test
+    fun `authors are checked once their whitespace is collapsed`() {
+        // given
+        val expected = mapOf(
+            " https://example.com/jane" to null,
+            "a".repeat(120) + " ".repeat(20) to "a".repeat(120),
         )
 
         // when
@@ -95,7 +138,7 @@ class TextCleanerTest {
         val expected = mapOf(
             "en_US" to "en",
             "fr-CA" to "fr",
-            "heb" to "he",
+            "fra" to "fr",
             " DE " to "de",
         )
 
@@ -109,7 +152,7 @@ class TextCleanerTest {
     @Test
     fun `unknown languages are rejected`() {
         // given
-        val values = listOf("xx_XX", "zzz", "")
+        val values = listOf("xx_XX", "zzz", "", "English", "Chinese", "e")
 
         // when
         val langs = values.associateWith(sut::lang)

@@ -1,7 +1,7 @@
 package com.mohannedabuhassira.linkpreview.fields
 
-import com.mohannedabuhassira.linkpreview.clean.TextCleaner
-import com.mohannedabuhassira.linkpreview.clean.Whitespace
+import com.mohannedabuhassira.linkpreview.clean.text.TextCleaner
+import com.mohannedabuhassira.linkpreview.clean.text.WHITESPACE
 import com.mohannedabuhassira.linkpreview.page.JsonLdPaths
 import com.mohannedabuhassira.linkpreview.page.MetaTags
 import com.mohannedabuhassira.linkpreview.page.Page
@@ -77,6 +77,6 @@ internal class PublisherRules(
         const val ALT = "alt"
         const val MIN_NAME_TO_CONTAIN = 3
 
-        val TITLE_SEPARATOR = Regex("^.*?[-|][${Whitespace.CLASS_BODY}]+(.*)\\z")
+        val TITLE_SEPARATOR = Regex("^.*?[-|][$WHITESPACE]+(.*)\\z")
     }
 }

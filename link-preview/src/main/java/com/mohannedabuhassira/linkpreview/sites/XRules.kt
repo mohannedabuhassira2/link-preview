@@ -1,9 +1,9 @@
 package com.mohannedabuhassira.linkpreview.sites
 
-import com.mohannedabuhassira.linkpreview.clean.DateCleaner
-import com.mohannedabuhassira.linkpreview.clean.ImageUrlCleaner
-import com.mohannedabuhassira.linkpreview.clean.TextCleaner
-import com.mohannedabuhassira.linkpreview.clean.UrlCleaner
+import com.mohannedabuhassira.linkpreview.clean.date.DateCleaner
+import com.mohannedabuhassira.linkpreview.clean.text.TextCleaner
+import com.mohannedabuhassira.linkpreview.clean.url.ImageUrlCleaner
+import com.mohannedabuhassira.linkpreview.clean.url.UrlCleaner
 import com.mohannedabuhassira.linkpreview.page.JsonLdPaths
 import com.mohannedabuhassira.linkpreview.page.LinkRels
 import com.mohannedabuhassira.linkpreview.page.MetaTags
@@ -20,7 +20,7 @@ internal class XRules(
     override fun test(url: HttpUrl): Boolean = isUrlOnDomains(url, DOMAINS)
 
     override fun url(page: Page): String? =
-        urlCleaner.clean(page.tags.link(LinkRels.CANONICAL), page.url)
+        urlCleaner.clean(page.tags.link(LinkRels.CANONICAL), page.url)?.toString()
 
     override fun author(page: Page): String? =
         page.tags.meta(MetaTags.OG_TITLE)

@@ -1,4 +1,4 @@
-package com.mohannedabuhassira.linkpreview.clean
+package com.mohannedabuhassira.linkpreview.clean.url
 
 import okhttp3.HttpUrl
 
@@ -12,7 +12,7 @@ internal class ImageUrlCleaner(
 ) {
 
     fun clean(value: String?, pageUrl: HttpUrl): String? {
-        val url = urlCleaner.resolve(value, pageUrl) ?: return null
+        val url = urlCleaner.clean(value, pageUrl) ?: return null
         if (url.isMediaFile() || url.isTrackingPixel()) {
             return null
         }

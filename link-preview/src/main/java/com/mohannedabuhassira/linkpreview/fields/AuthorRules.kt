@@ -1,8 +1,8 @@
 package com.mohannedabuhassira.linkpreview.fields
 
-import com.mohannedabuhassira.linkpreview.clean.DateCleaner
-import com.mohannedabuhassira.linkpreview.clean.TextCleaner
-import com.mohannedabuhassira.linkpreview.clean.Whitespace
+import com.mohannedabuhassira.linkpreview.clean.date.DateCleaner
+import com.mohannedabuhassira.linkpreview.clean.text.TextCleaner
+import com.mohannedabuhassira.linkpreview.clean.text.WHITESPACE
 import com.mohannedabuhassira.linkpreview.page.JsonLdPaths
 import com.mohannedabuhassira.linkpreview.page.MetaTags
 import com.mohannedabuhassira.linkpreview.page.Page
@@ -52,6 +52,6 @@ internal class AuthorRules(
         const val AUTHOR_CLASS = "[class*=author]"
         const val BYLINE_CLASS = "[class*=byline]"
 
-        val STRICT = Regex("^[^${Whitespace.CLASS_BODY}]+[${Whitespace.CLASS_BODY}]+[^${Whitespace.CLASS_BODY}]+")
+        val STRICT = Regex("^[^$WHITESPACE]+[$WHITESPACE]+[^$WHITESPACE]+")
     }
 }

@@ -1,9 +1,9 @@
 package com.mohannedabuhassira.linkpreview.testing
 
-import com.mohannedabuhassira.linkpreview.clean.DateCleaner
-import com.mohannedabuhassira.linkpreview.clean.ImageUrlCleaner
-import com.mohannedabuhassira.linkpreview.clean.TextCleaner
-import com.mohannedabuhassira.linkpreview.clean.UrlCleaner
+import com.mohannedabuhassira.linkpreview.clean.date.DateCleaner
+import com.mohannedabuhassira.linkpreview.clean.text.TextCleaner
+import com.mohannedabuhassira.linkpreview.clean.url.ImageUrlCleaner
+import com.mohannedabuhassira.linkpreview.clean.url.UrlCleaner
 import io.mockk.every
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
@@ -25,15 +25,11 @@ internal fun DateCleaner.passValuesThrough() {
     every { date(any()) } answers { firstArg() }
 }
 
+/** Accepts absolute web URLs as they are and rejects everything else, as [UrlCleaner] gives an [okhttp3.HttpUrl]. */
 internal fun UrlCleaner.passValuesThrough() {
-    every { clean(any(), any()) } answers { firstArg() }
+    every { clean(any(), any()) } answers { firstArg<String?>()?.toHttpUrlOrNull() }
 }
 
 internal fun ImageUrlCleaner.passValuesThrough() {
     every { clean(any(), any()) } answers { firstArg() }
-}
-
-/** Stubs [UrlCleaner.resolve] to accept absolute web URLs as they are and reject everything else. */
-internal fun UrlCleaner.resolveAbsoluteUrls() {
-    every { resolve(any(), any()) } answers { firstArg<String?>()?.toHttpUrlOrNull() }
 }

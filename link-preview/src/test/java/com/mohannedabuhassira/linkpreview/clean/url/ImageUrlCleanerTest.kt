@@ -1,7 +1,7 @@
-package com.mohannedabuhassira.linkpreview.clean
+package com.mohannedabuhassira.linkpreview.clean.url
 
 import com.mohannedabuhassira.linkpreview.testing.PAGE_URL
-import com.mohannedabuhassira.linkpreview.testing.resolveAbsoluteUrls
+import com.mohannedabuhassira.linkpreview.testing.passValuesThrough
 import io.mockk.MockKAnnotations
 import io.mockk.every
 import io.mockk.impl.annotations.MockK
@@ -22,14 +22,14 @@ class ImageUrlCleanerTest {
     @BeforeEach
     fun setUp() {
         MockKAnnotations.init(this)
-        urlCleaner.resolveAbsoluteUrls()
+        urlCleaner.passValuesThrough()
         sut = ImageUrlCleaner(urlCleaner)
     }
 
     @Test
     fun `keeps the url the url cleaner resolves`() {
         // given
-        every { urlCleaner.resolve("/og.jpg", pageUrl) } returns "https://example.com/og.jpg".toHttpUrl()
+        every { urlCleaner.clean("/og.jpg", pageUrl) } returns "https://example.com/og.jpg".toHttpUrl()
 
         // when
         val cleaned = sut.clean("/og.jpg", pageUrl)
@@ -41,7 +41,7 @@ class ImageUrlCleanerTest {
     @Test
     fun `skips what the url cleaner rejects`() {
         // given
-        every { urlCleaner.resolve("javascript:void(0)", pageUrl) } returns null
+        every { urlCleaner.clean("javascript:void(0)", pageUrl) } returns null
 
         // when
         val cleaned = sut.clean("javascript:void(0)", pageUrl)

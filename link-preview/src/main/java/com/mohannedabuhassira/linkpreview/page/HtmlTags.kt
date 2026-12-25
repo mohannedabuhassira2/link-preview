@@ -1,6 +1,6 @@
 package com.mohannedabuhassira.linkpreview.page
 
-import com.mohannedabuhassira.linkpreview.clean.condenseWhitespace
+import com.mohannedabuhassira.linkpreview.clean.text.condenseWhitespace
 import kotlinx.serialization.json.JsonObject
 import org.jsoup.nodes.Document
 

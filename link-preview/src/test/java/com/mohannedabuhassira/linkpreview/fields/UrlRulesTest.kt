@@ -1,6 +1,6 @@
 package com.mohannedabuhassira.linkpreview.fields
 
-import com.mohannedabuhassira.linkpreview.clean.UrlCleaner
+import com.mohannedabuhassira.linkpreview.clean.url.UrlCleaner
 import com.mohannedabuhassira.linkpreview.testing.PAGE_URL
 import com.mohannedabuhassira.linkpreview.testing.page
 import com.mohannedabuhassira.linkpreview.testing.passValuesThrough
