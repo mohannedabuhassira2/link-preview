@@ -1,59 +1,46 @@
 package com.mohannedabuhassira.linkpreview.clean.date
 
 import com.mohannedabuhassira.linkpreview.clean.text.condenseWhitespace
-import java.text.ParseException
-import java.text.SimpleDateFormat
-import java.util.Locale
-import java.util.TimeZone
 
 /**
- * Turns a date found on a page into an ISO 8601 string like "2026-12-08T00:00:00.000Z", or null.
- *
- * Reads ISO 8601 dates and four-digit years; relative and written-out dates ("3 hours ago",
- * "Dec 8 2026") give null. A date and time without an offset is read as UTC.
+ * Turns an ISO 8601 date or a four-digit year into a full UTC date like "2026-12-08T00:00:00.000Z".
+ * Anything else, like "3 hours ago", gives null. A time without an offset is read as UTC.
  */
 internal class DateCleaner {
     fun date(value: String): String? {
         val text = condenseWhitespace(value)
-        if (YEAR.matches(text)) {
+        if (text.length == 4 && text.all { it in '0'..'9' }) {
             return "$text-01-01T00:00:00.000Z"
         }
 
-        val match = ISO_DATE.matchEntire(text) ?: return null
-        return parse(toFullIsoDate(match))
+        return isoStringOf(toFullIsoDate(text))
     }
 
-    /** Fills in the parts an ISO date may leave out, e.g. "2026-12-08" -> "…T00:00:00.000Z". */
-    private fun toFullIsoDate(match: MatchResult): String {
-        val (date, time, seconds, fraction, zone) = match.destructured
-        val fullTime = time.ifEmpty { "00:00" }
-        val fullSeconds = seconds.ifEmpty { "00" }
-        val millis = fraction.padEnd(3, '0').take(3)
-        val fullZone = zone.ifEmpty { "Z" }
-
-        return "${date}T$fullTime:$fullSeconds.$millis$fullZone"
-    }
-
-    private fun parse(isoDate: String): String? {
-        val format = SimpleDateFormat(FULL_ISO_PATTERN, Locale.US)
-        format.isLenient = false
-        format.timeZone = TimeZone.getTimeZone("UTC")
-
-        return try {
-            format.parse(isoDate)?.let { isoStringOf(it.time) }
-        } catch (_: ParseException) {
-            null
+    /** Fills in the parts an ISO date may leave out, e.g. "2026-12-08" -> "2026-12-08T00:00:00Z". */
+    private fun toFullIsoDate(text: String): String {
+        if (text.length == DATE_LENGTH) {
+            return "${text}T00:00:00Z"
         }
+
+        val date = text.take(DATE_LENGTH)
+        val time = text.drop(DATE_LENGTH).replaceFirst(' ', 'T')
+        val zoneStart = time.indexOfAny(charArrayOf('Z', 'z', '+', '-'))
+        if (zoneStart == -1) {
+            return date + withSeconds(time) + "Z"
+        }
+
+        return date + withSeconds(time.take(zoneStart)) + withColon(time.drop(zoneStart))
     }
+
+    /** "T10:30" -> "T10:30:00". */
+    private fun withSeconds(time: String): String =
+        if (time.length == "T10:30".length) "$time:00" else time
+
+    /** "+0200" -> "+02:00". */
+    private fun withColon(zone: String): String =
+        if (zone.length == "+0200".length) "${zone.take(3)}:${zone.drop(3)}" else zone
 
     private companion object {
-        val YEAR = Regex("\\d{4}")
-
-        /** An ISO 8601 date, with a group for each part. */
-        val ISO_DATE = Regex(
-            "(\\d{4}-\\d{2}-\\d{2})(?:T(\\d{2}:\\d{2})(?::(\\d{2}))?(?:\\.(\\d{1,6}))?(Z|[+-]\\d{2}:\\d{2})?)?"
-        )
-
-        const val FULL_ISO_PATTERN = "yyyy-MM-dd'T'HH:mm:ss.SSSXXX"
+        const val DATE_LENGTH = "2026-12-08".length
     }
 }

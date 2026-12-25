@@ -75,6 +75,20 @@ class InstagramRulesTest {
     }
 
     @Test
+    fun `a post's date that isn't a real day is ignored`() {
+        // given
+        val page = page("https://www.instagram.com/p/abc/") {
+            property("og:description", "3,262 likes, 0 comments - albiinabajraktari on February 30, 2026: \"Caption\"")
+        }
+
+        // when
+        val date = sut.date(page)
+
+        // then
+        assertEquals(null, date)
+    }
+
+    @Test
     fun `a profile has no author, as its og title isn't "name on Instagram"`() {
         // given
         val page = page("https://www.instagram.com/nasa/") {

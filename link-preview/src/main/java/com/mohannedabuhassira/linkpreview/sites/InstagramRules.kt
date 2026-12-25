@@ -8,10 +8,6 @@ import com.mohannedabuhassira.linkpreview.page.LinkRels
 import com.mohannedabuhassira.linkpreview.page.MetaTags
 import com.mohannedabuhassira.linkpreview.page.Page
 import okhttp3.HttpUrl
-import java.text.ParseException
-import java.text.SimpleDateFormat
-import java.util.Locale
-import java.util.TimeZone
 
 /**
  * Rules for Instagram links. A post's og:title is "Name on Instagram: …" and its og:description
@@ -42,18 +38,13 @@ internal class InstagramRules(
             { page.tags.meta(MetaTags.DESCRIPTION) },
         ) { description -> QUOTED_AFTER_COUNTS.matchEntire(description)?.groupValues?.get(1)?.let(textCleaner::description) }
 
+    /** "December 8, 2026" in the og:description, as the start of that day in UTC. */
     override fun date(page: Page): String? {
         val description = page.tags.meta(MetaTags.OG_DESCRIPTION) ?: return null
-        val date = DATE_IN_DESCRIPTION.find(description)?.groupValues?.get(1) ?: return null
+        val (monthName, day, year) = DATE_IN_DESCRIPTION.find(description)?.destructured ?: return null
+        val month = MONTHS.indexOf(monthName) + 1
 
-        val format = SimpleDateFormat(DATE_PATTERN, Locale.ENGLISH)
-        format.isLenient = false
-        format.timeZone = TimeZone.getTimeZone("UTC")
-        return try {
-            format.parse(date)?.let { isoStringOf(it.time) }
-        } catch (_: ParseException) {
-            null
-        }
+        return isoStringOf("$year-${month.toString().padStart(2, '0')}-${day.padStart(2, '0')}T00:00:00Z")
     }
 
     /** The 180px apple-touch-icon; the icon tagged 192x192 is really 32x32. */
@@ -68,7 +59,10 @@ internal class InstagramRules(
         /** "1,223 likes: \"caption\"", the closing quote missing when the caption was cut. */
         val QUOTED_AFTER_COUNTS = Regex("\\d[^\"]*?: \"([\\s\\S]*?)\"?\\.?")
 
-        val DATE_IN_DESCRIPTION = Regex("on ([^,]+, \\d{4})")
-        const val DATE_PATTERN = "MMMM d, yyyy"
+        val MONTHS = listOf(
+            "January", "February", "March", "April", "May", "June",
+            "July", "August", "September", "October", "November", "December",
+        )
+        val DATE_IN_DESCRIPTION = Regex("\\bon (${MONTHS.joinToString("|")}) (\\d{1,2}), (\\d{4})")
     }
 }

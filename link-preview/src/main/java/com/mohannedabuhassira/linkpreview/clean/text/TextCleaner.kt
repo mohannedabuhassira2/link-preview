@@ -11,7 +11,6 @@ internal class TextCleaner {
         condenseWhitespace(value)
             .ifEmpty { null }
 
-    /** Rejects a value that's only dots, which pages leave as a placeholder. */
     fun description(value: String): String? =
         condenseWhitespace(value.replaceFirst(LOCATION_PREFIX, ""))
             .replace(TRAILING_DOTS, ELLIPSIS)
@@ -21,7 +20,6 @@ internal class TextCleaner {
         condenseWhitespace(value)
             .ifEmpty { null }
 
-    /** Rejects a value that starts with "http(s)://" or "www.", or is over [AUTHOR_MAX_LENGTH]. */
     fun author(value: String): String? {
         val text = condenseWhitespace(value)
         if (text.length > AUTHOR_MAX_LENGTH || URL_LIKE.containsMatchIn(text)) {
