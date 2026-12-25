@@ -43,6 +43,24 @@ class LinkPreviewTest {
     }
 
     @Test
+    fun `a user agent OkHttp refuses is skipped, and the others still give a preview`() = runTest {
+        // given
+        val logger = mockk<LinkPreviewLogger>(relaxed = true)
+        val sut = LinkPreview(
+            fakeWeb(pages = mapOf(POST to postPage(title = "Robots"))),
+            userAgents = listOf("Bad\nAgent") + UserAgents.DEFAULT,
+            logger = logger
+        )
+
+        // when
+        val metadata = withContext(Dispatchers.Default) { sut.scrape(POST) }
+
+        // then
+        assertEquals("Robots", metadata.title)
+        verify { logger.log("$POST as Bad\nAgent: the request failed", any<IllegalArgumentException>()) }
+    }
+
+    @Test
     fun `a complete page means the other bots aren't asked`() = runTest {
         // given
         val userAgents = Collections.synchronizedList(mutableListOf<String?>())
