@@ -1,7 +1,7 @@
 package com.mohannedabuhassira.linkpreview.fetch.head
 
 import com.mohannedabuhassira.linkpreview.LinkPreviewLogger
-import com.mohannedabuhassira.linkpreview.fetch.util.await
+import com.mohannedabuhassira.linkpreview.fetch.await
 import okhttp3.HttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request

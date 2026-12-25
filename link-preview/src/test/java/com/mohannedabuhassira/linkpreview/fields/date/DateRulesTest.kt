@@ -1,4 +1,4 @@
-package com.mohannedabuhassira.linkpreview.fields
+package com.mohannedabuhassira.linkpreview.fields.date
 
 import com.mohannedabuhassira.linkpreview.clean.date.DateCleaner
 import com.mohannedabuhassira.linkpreview.testing.page

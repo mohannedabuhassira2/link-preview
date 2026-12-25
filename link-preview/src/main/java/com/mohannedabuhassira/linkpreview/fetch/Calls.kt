@@ -1,4 +1,4 @@
-package com.mohannedabuhassira.linkpreview.fetch.util
+package com.mohannedabuhassira.linkpreview.fetch
 
 import kotlinx.coroutines.suspendCancellableCoroutine
 import okhttp3.Call

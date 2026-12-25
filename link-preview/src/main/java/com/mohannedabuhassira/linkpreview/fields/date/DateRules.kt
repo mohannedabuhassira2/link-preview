@@ -1,6 +1,7 @@
-package com.mohannedabuhassira.linkpreview.fields
+package com.mohannedabuhassira.linkpreview.fields.date
 
 import com.mohannedabuhassira.linkpreview.clean.date.DateCleaner
+import com.mohannedabuhassira.linkpreview.fields.firstOf
 import com.mohannedabuhassira.linkpreview.page.HtmlTags
 import com.mohannedabuhassira.linkpreview.page.JsonLdPaths
 import com.mohannedabuhassira.linkpreview.page.MetaTags

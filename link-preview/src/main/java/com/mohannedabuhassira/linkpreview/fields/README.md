@@ -4,8 +4,14 @@ The rules for every page: one class per `Metadata` field. They run after the rul
 site in `sites/`, for each field that site's rules leave empty.
 
 Each rule tries places in order and keeps the first value its cleaner accepts (`firstOf` in
-`FirstOf.kt`). Where the places fall into groups, the rule reads as those groups, for example
-`modifiedDate ?: publishedDate ?: anyDate`.
+`FirstOf.kt`, which `sites/` uses too). Where the places fall into groups, the rule reads as those
+groups, for example `modifiedDate ?: publishedDate ?: anyDate`.
+
+The rules are grouped like `clean/`, by the cleaner they use:
+
+- `text/`: title, description, author, publisher and language, cleaned by `TextCleaner`.
+- `url/`: the page's URL, image and logo, cleaned by `UrlCleaner` and `ImageUrlCleaner`.
+- `date/`: the date, cleaned by `DateCleaner`.
 
 ## Following metascraper
 

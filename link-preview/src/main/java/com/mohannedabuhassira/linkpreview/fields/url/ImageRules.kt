@@ -1,6 +1,7 @@
-package com.mohannedabuhassira.linkpreview.fields
+package com.mohannedabuhassira.linkpreview.fields.url
 
 import com.mohannedabuhassira.linkpreview.clean.url.ImageUrlCleaner
+import com.mohannedabuhassira.linkpreview.fields.firstOf
 import com.mohannedabuhassira.linkpreview.page.ItemProps
 import com.mohannedabuhassira.linkpreview.page.JsonLdPaths
 import com.mohannedabuhassira.linkpreview.page.MetaTags

@@ -1,4 +1,4 @@
-package com.mohannedabuhassira.linkpreview.fields
+package com.mohannedabuhassira.linkpreview.fields.url
 
 import com.mohannedabuhassira.linkpreview.clean.url.UrlCleaner
 import com.mohannedabuhassira.linkpreview.testing.PAGE_URL

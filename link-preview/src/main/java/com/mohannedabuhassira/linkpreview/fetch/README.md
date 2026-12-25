@@ -7,6 +7,10 @@ The fetching follows [unfurl](https://github.com/saket/unfurl): stream the page 
 several user agents in turn. Staggering the user agents and keeping the best page are this
 library's own.
 
+`Calls.kt` runs an OkHttp call as a suspending function that cancels the call with its coroutine,
+for both subpackages. It's what OkHttp's `okhttp-coroutines` artifact offers, without the extra
+dependency.
+
 ## head/
 
 - `HeadFetcher` makes one request as one user agent. It parses the page as it streams and stops
@@ -24,8 +28,3 @@ library's own.
 
 `ReachableUrl` checks whether a URL loads, asking for its first byte only. `YouTubeRules` uses it
 to find a video's biggest thumbnail, trying each size from the largest down until one exists.
-
-## util/
-
-`Calls.kt` runs an OkHttp call as a suspending function that cancels the call with its coroutine.
-It's what OkHttp's `okhttp-coroutines` artifact offers, without the extra dependency.
