@@ -11,8 +11,8 @@ import okhttp3.HttpUrl
 /** Rules for YouTube links. */
 internal class YouTubeRules(
     private val reachableUrl: ReachableUrl,
-    private val videoIdParser: YouTubeVideoIdParser,
-    private val textCleaner: TextCleaner
+    private val textCleaner: TextCleaner,
+    private val videoIdParser: YouTubeVideoIdParser = YouTubeVideoIdParser()
 ) : SiteRules {
     override fun test(url: HttpUrl): Boolean = isUrlOnDomains(url, DOMAINS)
 

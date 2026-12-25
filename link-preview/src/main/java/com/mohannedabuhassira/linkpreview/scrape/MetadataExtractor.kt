@@ -25,7 +25,6 @@ import com.mohannedabuhassira.linkpreview.sites.SpotifyRules
 import com.mohannedabuhassira.linkpreview.sites.TikTokRules
 import com.mohannedabuhassira.linkpreview.sites.XRules
 import com.mohannedabuhassira.linkpreview.sites.YouTubeRules
-import com.mohannedabuhassira.linkpreview.sites.YouTubeVideoIdParser
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import org.jsoup.nodes.Document
@@ -53,7 +52,7 @@ internal class MetadataExtractor(httpClient: OkHttpClient) {
     private val sites: List<SiteRules> = listOf(
         XRules(textCleaner, urlCleaner, imageUrlCleaner),
         RedditRules(textCleaner, imageUrlCleaner),
-        YouTubeRules(ReachableUrl(httpClient), YouTubeVideoIdParser(), textCleaner),
+        YouTubeRules(ReachableUrl(httpClient), textCleaner),
         InstagramRules(textCleaner, imageUrlCleaner),
         TikTokRules(textCleaner),
         FacebookRules(textCleaner),

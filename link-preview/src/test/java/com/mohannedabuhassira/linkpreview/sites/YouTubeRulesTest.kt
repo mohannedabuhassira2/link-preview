@@ -34,7 +34,7 @@ class YouTubeRulesTest {
     fun setUp() {
         MockKAnnotations.init(this)
         textCleaner.passValuesThrough()
-        sut = YouTubeRules(reachableUrl, videoIdParser, textCleaner)
+        sut = YouTubeRules(reachableUrl, textCleaner, videoIdParser)
     }
 
     @Test
