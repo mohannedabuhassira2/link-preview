@@ -1,19 +1,19 @@
 package com.mohannedabuhassira.linkpreview.fetch.ping
 
 import com.mohannedabuhassira.linkpreview.fetch.await
+import kotlinx.coroutines.CancellationException
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import java.io.IOException
 import java.util.concurrent.TimeUnit
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * Whether a URL loads: a GET for the first byte only, with redirects followed, reachable when the
- * final status is 2xx. Each check times out after [timeout].
+ * Checks whether a URL loads: a GET for the first byte only, with redirects followed, reachable when
+ * the final status is 2xx. Any failure means it isn't. Each check times out after [timeout].
  */
-internal class ReachableUrl(
+internal class ReachabilityChecker(
     httpClient: OkHttpClient,
     timeout: Duration = 3.seconds
 ) {
@@ -32,7 +32,9 @@ internal class ReachableUrl(
             httpClient.newCall(request).await().use { response ->
                 response.isSuccessful
             }
-        } catch (_: IOException) {
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
             false
         }
     }

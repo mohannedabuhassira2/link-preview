@@ -1,7 +1,7 @@
 package com.mohannedabuhassira.linkpreview.sites
 
 import com.mohannedabuhassira.linkpreview.clean.text.TextCleaner
-import com.mohannedabuhassira.linkpreview.fetch.ping.ReachableUrl
+import com.mohannedabuhassira.linkpreview.fetch.ping.ReachabilityChecker
 import com.mohannedabuhassira.linkpreview.testing.page
 import com.mohannedabuhassira.linkpreview.testing.passValuesThrough
 import io.mockk.MockKAnnotations
@@ -20,7 +20,7 @@ import kotlin.test.assertNull
 class YouTubeRulesTest {
     /** Every check fails, so no thumbnail loads unless a test says so. */
     @RelaxedMockK
-    private lateinit var reachableUrl: ReachableUrl
+    private lateinit var reachabilityChecker: ReachabilityChecker
 
     @MockK
     private lateinit var videoIdParser: YouTubeVideoIdParser
@@ -34,7 +34,7 @@ class YouTubeRulesTest {
     fun setUp() {
         MockKAnnotations.init(this)
         textCleaner.passValuesThrough()
-        sut = YouTubeRules(reachableUrl, textCleaner, videoIdParser)
+        sut = YouTubeRules(reachabilityChecker, textCleaner, videoIdParser)
     }
 
     @Test
@@ -72,8 +72,8 @@ class YouTubeRulesTest {
     fun `a video gets the largest thumbnail that loads`() = runTest {
         // given
         every { videoIdParser.parse("https://www.youtube.com/watch?v=hQncT4Hswhw") } returns "hQncT4Hswhw"
-        coEvery { reachableUrl.isReachable("https://img.youtube.com/vi/hQncT4Hswhw/sddefault.jpg") } returns true
-        coEvery { reachableUrl.isReachable("https://img.youtube.com/vi/hQncT4Hswhw/hqdefault.jpg") } returns true
+        coEvery { reachabilityChecker.isReachable("https://img.youtube.com/vi/hQncT4Hswhw/sddefault.jpg") } returns true
+        coEvery { reachabilityChecker.isReachable("https://img.youtube.com/vi/hQncT4Hswhw/hqdefault.jpg") } returns true
 
         // given
         val page = page("https://www.youtube.com/watch?v=hQncT4Hswhw")
@@ -89,8 +89,8 @@ class YouTubeRulesTest {
     fun `a short tries the portrait thumbnail first`() = runTest {
         // given
         every { videoIdParser.parse("https://www.youtube.com/shorts/UE6J-XG6I4M") } returns "UE6J-XG6I4M"
-        coEvery { reachableUrl.isReachable("https://img.youtube.com/vi/UE6J-XG6I4M/oar2.jpg") } returns true
-        coEvery { reachableUrl.isReachable("https://img.youtube.com/vi/UE6J-XG6I4M/maxresdefault.jpg") } returns true
+        coEvery { reachabilityChecker.isReachable("https://img.youtube.com/vi/UE6J-XG6I4M/oar2.jpg") } returns true
+        coEvery { reachabilityChecker.isReachable("https://img.youtube.com/vi/UE6J-XG6I4M/maxresdefault.jpg") } returns true
 
         // given
         val page = page("https://www.youtube.com/shorts/UE6J-XG6I4M")
@@ -126,6 +126,6 @@ class YouTubeRulesTest {
 
         // then
         assertNull(image)
-        coVerify(exactly = 0) { reachableUrl.isReachable(any()) }
+        coVerify(exactly = 0) { reachabilityChecker.isReachable(any()) }
     }
 }

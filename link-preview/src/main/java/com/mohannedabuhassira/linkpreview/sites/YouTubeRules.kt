@@ -2,7 +2,7 @@ package com.mohannedabuhassira.linkpreview.sites
 
 import com.mohannedabuhassira.linkpreview.clean.text.TextCleaner
 import com.mohannedabuhassira.linkpreview.fetch.await
-import com.mohannedabuhassira.linkpreview.fetch.ping.ReachableUrl
+import com.mohannedabuhassira.linkpreview.fetch.ping.ReachabilityChecker
 import com.mohannedabuhassira.linkpreview.page.Page
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -10,7 +10,7 @@ import okhttp3.HttpUrl
 
 /** Rules for YouTube links. */
 internal class YouTubeRules(
-    private val reachableUrl: ReachableUrl,
+    private val reachabilityChecker: ReachabilityChecker,
     private val textCleaner: TextCleaner,
     private val videoIdParser: YouTubeVideoIdParser = YouTubeVideoIdParser()
 ) : SiteRules {
@@ -40,7 +40,7 @@ internal class YouTubeRules(
 
     /** The first of [urls] that loads. They're all checked at once, and the rest are canceled. */
     private suspend fun firstReachable(urls: List<String>): String? = coroutineScope {
-        val checks = urls.map { url -> async { reachableUrl.isReachable(url) } }
+        val checks = urls.map { url -> async { reachabilityChecker.isReachable(url) } }
         val index = checks.indexOfFirst { it.await() }
         checks.forEach { it.cancel() }
         urls.getOrNull(index)

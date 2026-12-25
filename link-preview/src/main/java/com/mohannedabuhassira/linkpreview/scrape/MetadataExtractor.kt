@@ -5,7 +5,7 @@ import com.mohannedabuhassira.linkpreview.clean.date.DateCleaner
 import com.mohannedabuhassira.linkpreview.clean.text.TextCleaner
 import com.mohannedabuhassira.linkpreview.clean.url.ImageUrlCleaner
 import com.mohannedabuhassira.linkpreview.clean.url.UrlCleaner
-import com.mohannedabuhassira.linkpreview.fetch.ping.ReachableUrl
+import com.mohannedabuhassira.linkpreview.fetch.ping.ReachabilityChecker
 import com.mohannedabuhassira.linkpreview.fields.date.DateRules
 import com.mohannedabuhassira.linkpreview.fields.text.AuthorRules
 import com.mohannedabuhassira.linkpreview.fields.text.DescriptionRules
@@ -52,7 +52,7 @@ internal class MetadataExtractor(httpClient: OkHttpClient) {
     private val sites: List<SiteRules> = listOf(
         XRules(textCleaner, urlCleaner, imageUrlCleaner),
         RedditRules(textCleaner, imageUrlCleaner),
-        YouTubeRules(ReachableUrl(httpClient), textCleaner),
+        YouTubeRules(ReachabilityChecker(httpClient), textCleaner),
         InstagramRules(textCleaner, imageUrlCleaner),
         TikTokRules(textCleaner),
         FacebookRules(textCleaner),
