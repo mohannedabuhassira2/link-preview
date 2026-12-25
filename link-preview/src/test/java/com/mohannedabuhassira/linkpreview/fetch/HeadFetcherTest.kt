@@ -4,12 +4,12 @@ import com.mohannedabuhassira.linkpreview.LinkPreviewLogger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Interceptor
 import okhttp3.MediaType
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
-import okhttp3.Request
 import okhttp3.Response
 import okhttp3.ResponseBody
 import okio.Buffer
@@ -19,11 +19,12 @@ import okio.buffer
 import org.junit.jupiter.api.Test
 import java.io.IOException
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 class HeadFetcherTest {
 
-    /** A client that answers every request with the body [bodyFor] gives it. */
-    private fun web(bodyFor: (Request) -> ResponseBody): OkHttpClient =
+    /** A client that answers every request with the body [bodyFor] gives. */
+    private fun web(bodyFor: () -> ResponseBody): OkHttpClient =
         OkHttpClient.Builder()
             .addInterceptor(Interceptor { chain ->
                 Response.Builder()
@@ -31,7 +32,7 @@ class HeadFetcherTest {
                     .protocol(Protocol.HTTP_1_1)
                     .code(200)
                     .message("")
-                    .body(bodyFor(chain.request()))
+                    .body(bodyFor())
                     .build()
             })
             .build()
@@ -58,25 +59,31 @@ class HeadFetcherTest {
     private fun headFetcher(client: OkHttpClient) = HeadFetcher(client, LinkPreviewLogger.NONE)
 
     @Test
-    fun `a connection dropped while reading one user agent's page leaves the others' pages`() = runTest {
+    fun `a connection dropped while reading the page is a failed request`() = runTest {
         // given
-        val sut = headFetcher(web { request ->
-            if (request.header("User-Agent") == "Dropped") {
-                body("<html><head><title>Half", drops = true)
-            } else {
-                body(COMPLETE_PAGE)
-            }
-        })
+        val sut = headFetcher(web { body("<html><head><title>Half", drops = true) })
 
         // when
-        val page = withContext(Dispatchers.Default) { sut.fetch(URL, listOf("Dropped", "Fine")) }
+        val page = withContext(Dispatchers.Default) { sut.fetch(URL, "Bot") }
+
+        // then
+        assertNull(page)
+    }
+
+    @Test
+    fun `a page that arrives whole is parsed up to its head`() = runTest {
+        // given
+        val sut = headFetcher(web { body(COMPLETE_PAGE) })
+
+        // when
+        val page = withContext(Dispatchers.Default) { sut.fetch(URL, "Bot") }
 
         // then
         assertEquals("Robots", page?.title())
     }
 
     private companion object {
-        const val URL = "https://example.com/post"
+        val URL = "https://example.com/post".toHttpUrl()
 
         const val COMPLETE_PAGE = "<html><head><title>Robots</title>" +
             "<meta property=\"og:description\" content=\"Full\">" +

@@ -1,9 +1,9 @@
 package com.mohannedabuhassira.linkpreview
 
 import com.mohannedabuhassira.linkpreview.fetch.HeadFetcher
+import com.mohannedabuhassira.linkpreview.fetch.UserAgentFetchRace
 import com.mohannedabuhassira.linkpreview.scrape.MetadataCache
 import com.mohannedabuhassira.linkpreview.scrape.MetadataExtractor
-import com.mohannedabuhassira.linkpreview.scrape.Scraper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -20,7 +20,8 @@ import okhttp3.OkHttpClient
  *
  * @param httpClient used for every request; redirects are followed as it's configured to. Pass
  * the app's own client to share its connections; by default the library makes its own.
- * @param extraUserAgents tried after the default ones, when none of them got a complete page.
+ * @param extraUserAgents tried after the default ones, when none of them got a complete page. Each
+ * must be printable ASCII, as an HTTP header is.
  * @param cacheSize how many URLs' metadata is kept, each for a day after it was last used; 0 keeps
  * none. Metadata without a title isn't kept, so a page that failed to load is tried again.
  * @param logger receives what's done for each link. By default, nothing is printed, pass
@@ -34,15 +35,18 @@ public class LinkPreview(
 ) {
     init {
         require(cacheSize >= 0) { "The cache size can't be negative." }
+        require(extraUserAgents.all { userAgent -> userAgent.all { it == '\t' || it in ' '..'~' } }) {
+            "A user agent can only hold printable ASCII characters, as an HTTP header can."
+        }
     }
 
     private val cache = MetadataCache(cacheSize, logger)
-    private val scraper = Scraper(
+    private val fetchRace = UserAgentFetchRace(
         headFetcher = HeadFetcher(httpClient, logger),
-        extractor = MetadataExtractor(httpClient),
         userAgents = UserAgents.DEFAULT + extraUserAgents,
         logger = logger,
     )
+    private val extractor = MetadataExtractor(httpClient)
 
     /**
      * Fetches [url]'s `<head>` as the user agents and reads it, or gives the metadata kept for it.
@@ -50,5 +54,5 @@ public class LinkPreview(
      * throws, except to cancel. Safe to call from the main thread.
      */
     public suspend fun scrape(url: String): Metadata =
-        withContext(Dispatchers.IO) { cache.getOrElse(url) { scraper.scrape(url) } }
+        withContext(Dispatchers.IO) { cache.getOrElse(url) { extractor.extract(url, fetchRace.fetch(url)) } }
 }

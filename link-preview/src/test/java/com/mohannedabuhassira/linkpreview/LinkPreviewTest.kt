@@ -268,6 +268,20 @@ class LinkPreviewTest {
         ).joinToString("\n")
     )
 
+    @Test
+    fun `an extra user agent that can't be an http header is rejected`() {
+        // given
+        val userAgents = listOf("Bot\nInjected: yes", "Café/1.0")
+
+        // when
+        val failures = userAgents.map { userAgent ->
+            runCatching { LinkPreview(fakeWeb(), extraUserAgents = listOf(userAgent)) }.exceptionOrNull()
+        }
+
+        // then
+        assertEquals(listOf(true, true), failures.map { it is IllegalArgumentException })
+    }
+
     private companion object {
         const val POST = "https://www.example.com/posts/robots"
         const val FIRST_BOT = "FirstBot/1.0"
