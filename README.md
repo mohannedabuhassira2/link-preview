@@ -22,17 +22,47 @@ val linkPreview = LinkPreview(okHttpClient, userAgents = UserAgents.DEFAULT + "M
 `metadata.imageUrl` is the image the page gives that user agent. It isn't checked to load: let
 your image loader handle one that fails.
 
-## How it got here
+## The story
 
-link-preview started inside BookmarkMe, an Android bookmarking app, as the part that turns a shared
-link into a card. The first version fetched pages with
-[unfurl](https://github.com/saket/unfurl) and added a hand-written extractor for each site it
-supported: YouTube, Facebook, Instagram, Reddit, Threads, X and TikTok. As those extractors grew,
-they were reworked to follow [metascraper](https://github.com/microlinkhq/metascraper)'s rules, run
-as a step after unfurl. Once those rules did most of the work, unfurl was replaced by a small Kotlin
-take on metascraper's `<head>`-only rules, called metascraper-lite, which then moved out of the app
-into its own repository. From there it grew into a library of its own: it kept the ideas, rewrote
-the rest in plain Kotlin, and was renamed link-preview.
+link-preview started inside [Bookmark Me](https://github.com/mohannedabuhassira2/bookmark-me), an
+Android app I began in early December 2026 with a simple goal: share a link to the app and get a
+clean preview card back.
+
+The first version fetched pages with [unfurl](https://github.com/saket/unfurl) and displayed
+whatever it found. That worked well for blogs and news sites, but failed on the links I actually
+save—YouTube, Instagram, and TikTok routinely returned a generic "YouTube" title and no image.
+
+To fix this, I wrote custom extractors one site at a time: YouTube and Facebook first, followed by
+Instagram, Reddit, Threads, X, and TikTok. Each one was a brittle pile of regexes with a safe
+fallback, while anything unsupported landed in an "Other" tab. The extractors kept growing—and kept
+breaking.
+
+Looking for a cleaner architecture, I studied [metascraper](https://github.com/microlinkhq/metascraper),
+a Node.js library that resolves metadata through ordered fallback rules ([Open Graph](https://ogp.me),
+[Twitter Cards](https://developer.x.com/en/docs/x-for-websites/cards/overview/abouts-cards),
+[JSON-LD](https://json-ld.org), plain meta tags) paired with site-specific overrides. I rewrote my
+extractors around that model as a post-processing step after unfurl.
+
+Once the rules did most of the heavy lifting, unfurl itself became the bottleneck. I dug into its
+internals and ported its fetching strategy: stream only up to the closing `</head>` tag—turning a
+multi-hundred-kilobyte page into a few kilobytes—and rotate through multiple user agents. Combined
+with a lightweight Kotlin take on metascraper's head-only rules, this became metascraper-lite, which
+I extracted into its own repository.
+
+A direct port proved too bloated and hard to follow, so I kept the core ideas from both libraries,
+rewrote everything from scratch in idiomatic Kotlin and [OkHttp](https://github.com/square/okhttp),
+and renamed it link-preview. Today, it:
+
+* **Streams minimally:** Reads only the `<head>` whenever possible.
+* **Rotates user agents:** Queries pages as preview bots ([Slackbot](https://api.slack.com/robots),
+  WhatsApp) and a standard browser in turn, keeping the richest result.
+* **Prioritizes smartly:** Runs site-specific rules before generic fallbacks.
+* **Filters noise:** Rejects tracking pixels and video files masquerading as images.
+
+To verify the rewrite actually paid off, I [benchmarked](benchmark) link-preview against unfurl and
+metascraper across 500 real-world links—articles, homepages, blogs, GitHub repos, and the social
+platforms I save most. link-preview gives a similar download size to unfurl and roughly four times
+less than metascraper, while providing metadata similar to metascraper's and better than unfurl's.
 
 ## Inspiration
 
