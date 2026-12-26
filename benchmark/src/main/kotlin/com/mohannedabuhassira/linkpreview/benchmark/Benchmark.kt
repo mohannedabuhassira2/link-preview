@@ -12,14 +12,17 @@ import java.util.concurrent.atomic.AtomicInteger
 import kotlin.system.exitProcess
 
 /**
- * Compares link-preview with unfurl on every link in links.tsv: how long each takes, how much it
+ * Compares link-preview with unfurl and metascraper on every link in links.tsv: how long each takes, how much it
  * downloads and what it finds. Each host's links are benchmarked one after another, so no site gets
  * a burst of requests, and up to [HOSTS_AT_ONCE] hosts at the same time, so timings stay fair.
  *
- * Writes results/benchmark.csv, a row per link, and results/summary.csv, a row per library.
+ * Writes results/benchmark.csv, a row per link, and results/summary.csv, a row per library. Links a
+ * library got no page for, because the site blocked it or failed to load, are left out of both, so
+ * the sheets compare only pages every library could read; they're listed when the run ends.
  */
 fun main(args: Array<String>): Unit = runBlocking {
     val runs = args.firstOrNull()?.toIntOrNull() ?: DEFAULT_RUNS
+    check(Metascraper.isInstalled()) { "metascraper isn't installed: run npm install in benchmark/metascraper" }
     val links = Link.readAll(File("links.tsv"))
     val benchmark = LinkBenchmark(LIBRARIES, runs)
 
@@ -32,7 +35,7 @@ fun main(args: Array<String>): Unit = runBlocking {
             async(Dispatchers.Default) {
                 hosts.withPermit {
                     hostLinks.map { link ->
-                        benchmark.row(link).also {
+                        benchmark.row(link, links.indexOf(link)).also {
                             println("[${done.incrementAndGet()}/${links.size}] ${link.site} ${link.label}")
                         }
                     }
@@ -43,7 +46,13 @@ fun main(args: Array<String>): Unit = runBlocking {
         .flatten()
         .sortedBy { links.indexOf(it.link) }
 
-    Sheets(LIBRARIES).write(rows, File("results"))
+    val (fetched, failed) = rows.partition { row -> row.results.values.all { it.gotPage } }
+    failed.forEach { row ->
+        val without = row.results.filterValues { !it.gotPage }.keys.joinToString { it.name }
+        println("Left out ${row.link.url}: no page for $without")
+    }
+
+    Sheets(LIBRARIES).write(fetched, File("results"))
     println("Wrote results/benchmark.csv and results/summary.csv")
     // OkHttp's idle connection and dispatcher threads would keep the JVM running.
     exitProcess(0)

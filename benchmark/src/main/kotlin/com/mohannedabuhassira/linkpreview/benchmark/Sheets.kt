@@ -16,7 +16,7 @@ internal class Sheets(private val libraries: List<Library>) {
 
     private fun benchmark(rows: List<Row>) = Csv(
         header = listOf("site", "label", "url") + libraries.flatMap { library ->
-            listOf("ms", "KB", "missing", TITLE, DESCRIPTION, IMAGE).map { "${library.name} $it" }
+            listOf("ms", "KB", TITLE, DESCRIPTION, IMAGE).map { "${library.name} $it" }
         },
         lines = rows.map { row ->
             listOf(row.link.site, row.link.label, row.link.url) + libraries.flatMap { library ->
@@ -24,7 +24,6 @@ internal class Sheets(private val libraries: List<Library>) {
                 listOf(
                     result.millis.toString(),
                     kilobytes(result.bytes),
-                    result.missing.joinToString(" "),
                     result.found.title.orEmpty(),
                     result.found.description.orEmpty(),
                     result.found.image.orEmpty(),
@@ -35,21 +34,15 @@ internal class Sheets(private val libraries: List<Library>) {
 
     private fun summary(rows: List<Row>) = Csv(
         header = listOf(
-            "library", "median ms", "p90 ms", "median KB", "requests",
-            "with title", "with description", "with image", "complete",
+            "library", "median ms", "median KB", "requests", "complete",
         ),
         lines = libraries.map { library ->
             val results = rows.map { it.results.getValue(library) }
-            val millis = results.map { it.millis }
             listOf(
                 library.name,
-                millis.median().toString(),
-                millis.percentile(90).toString(),
+                results.map { it.millis }.median().toString(),
                 kilobytes(results.map { it.bytes }.median()),
                 results.sumOf { it.requests }.toString(),
-                results.count { TITLE !in it.missing }.toString(),
-                results.count { DESCRIPTION !in it.missing }.toString(),
-                results.count { IMAGE !in it.missing }.toString(),
                 results.count { it.isComplete }.toString(),
             )
         },

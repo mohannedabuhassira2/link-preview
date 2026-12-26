@@ -16,6 +16,7 @@ dependencies {
     implementation(libs.unfurl)
     implementation(libs.okhttp)
     implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.kotlinx.serialization.json)
 }
 
 tasks.named<JavaExec>("run") {

@@ -24,4 +24,5 @@ internal val LIBRARIES = listOf(
         val result = Unfurler(httpClient = client, logger = UnfurlLogger.noOp()).unfurl(url)
         Found(result?.title, result?.description, result?.thumbnail?.toString())
     },
+    Library("metascraper") { client, url -> Metascraper.fetch(client, url) },
 )

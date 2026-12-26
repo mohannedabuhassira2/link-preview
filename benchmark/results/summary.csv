@@ -1,3 +1,4 @@
-library,median ms,p90 ms,median KB,requests,with title,with description,with image,complete
-link-preview,405,1242,10.8,797,495,482,481,468
-unfurl,326,1185,10.8,754,495,464,444,436
+library,median ms,median KB,requests,complete
+link-preview,322,10.2,775,465
+unfurl,326,10.7,736,435
+metascraper,414,43.2,713,475

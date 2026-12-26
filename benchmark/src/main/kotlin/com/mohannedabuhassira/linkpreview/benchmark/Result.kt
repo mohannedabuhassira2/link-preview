@@ -20,6 +20,9 @@ internal class Result(
 
     val isComplete: Boolean get() = missing.isEmpty()
 
+    /** Whether it got the page at all: a link it found nothing for was blocked or failed to load. */
+    val gotPage: Boolean = listOf(found.title, found.description, found.image).any { !it.isNullOrBlank() }
+
     companion object {
         const val TITLE = "title"
         const val DESCRIPTION = "description"
